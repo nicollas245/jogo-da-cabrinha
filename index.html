@@ -14,16 +14,17 @@
 
         h1 {
             color: darkgreen;
-            font-size: 48px;
+            font-size: 42px;
         }
 
         button {
-            font-size: 24px;
-            padding: 18px 35px;
+            font-size: 22px;
+            padding: 15px 25px;
             background-color: darkgreen;
             color: white;
             border: none;
             border-radius: 12px;
+            cursor: pointer;
         }
 
         #jogo {
@@ -49,10 +50,21 @@
         }
 
         #cabrinha {
-            font-size: 55px;
+            font-size: 45px;
             position: absolute;
-            bottom: 45px;
+            bottom: 55px;
             left: 30px;
+        }
+
+        #controles {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        #controles button {
+            font-size: 28px;
+            min-width: 65px;
         }
     </style>
 </head>
@@ -73,14 +85,72 @@
             <div id="chao"></div>
         </div>
 
-        <p>Prepare-se para explorar!</p>
+        <div id="controles">
+            <button onclick="mover(-1)">⬅️</button>
+            <button onclick="pular()">⬆️</button>
+            <button onclick="mover(1)">➡️</button>
+        </div>
     </div>
 
     <script>
+        let posicao = 30;
+        let altura = 55;
+        let velocidadePulo = 0;
+        let noChao = true;
+
         function comecarJogo() {
             document.getElementById("inicio").style.display = "none";
             document.getElementById("jogo").style.display = "block";
         }
+
+        function atualizarCabrinha() {
+            let cabrinha = document.getElementById("cabrinha");
+
+            cabrinha.style.left = posicao + "px";
+            cabrinha.style.bottom = altura + "px";
+        }
+
+        function mover(direcao) {
+            let cenario = document.getElementById("cenario");
+
+            posicao += direcao * 20;
+
+            let limite = cenario.clientWidth - 55;
+
+            if (posicao < 0) {
+                posicao = 0;
+            }
+
+            if (posicao > limite) {
+                posicao = limite;
+            }
+
+            atualizarCabrinha();
+        }
+
+        function pular() {
+            if (noChao) {
+                velocidadePulo = 15;
+                noChao = false;
+            }
+        }
+
+        function gravidade() {
+            if (!noChao) {
+                altura += velocidadePulo;
+                velocidadePulo -= 0.8;
+
+                if (altura <= 55) {
+                    altura = 55;
+                    velocidadePulo = 0;
+                    noChao = true;
+                }
+
+                atualizarCabrinha();
+            }
+        }
+
+        setInterval(gravidade, 30);
     </script>
 
 </body>
