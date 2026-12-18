@@ -3,12 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Jogo da Cabrinha</title>
+<title>Jogo da Cabrinha 5.0</title>
 
 <style>
-* {
-    box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 html, body {
     margin: 0;
@@ -22,9 +20,7 @@ html, body {
     touch-action: manipulation;
 }
 
-body {
-    min-height: 100dvh;
-}
+body { min-height: 100dvh; }
 
 #inicio {
     width: 100%;
@@ -34,34 +30,36 @@ body {
     justify-content: center;
     align-items: center;
     padding: 10px;
+    overflow-y: auto;
 }
 
 #inicio h1 {
-    font-size: clamp(28px, 6vw, 44px);
-    margin: 8px;
+    font-size: clamp(25px, 6vw, 40px);
+    margin: 7px;
 }
 
 .logo {
-    font-size: 65px;
-    margin: 5px;
+    font-size: 55px;
+    margin: 2px;
 }
 
 .painel {
-    background: rgba(255,255,255,0.88);
+    background: rgba(255,255,255,0.9);
     border: 3px solid #267b3c;
     border-radius: 18px;
     padding: 12px;
-    width: min(90%, 480px);
+    width: min(94%, 500px);
+    margin: 5px auto;
 }
 
 .painel h2 {
-    font-size: 20px;
-    margin: 5px;
+    font-size: 21px;
+    margin: 6px;
 }
 
 .instrucao {
-    margin: 6px;
-    font-size: 15px;
+    margin: 5px;
+    font-size: 14px;
 }
 
 button {
@@ -69,21 +67,75 @@ button {
     color: white;
     border: none;
     border-radius: 13px;
-    padding: 12px 20px;
-    font-size: 19px;
+    padding: 11px 17px;
+    font-size: 17px;
     font-weight: bold;
-    touch-action: none;
+    touch-action: manipulation;
     user-select: none;
     -webkit-user-select: none;
+    margin: 4px;
 }
 
-button:active {
-    background: #0d4921;
+button:active { background: #0d4921; }
+
+button:disabled {
+    background: #888;
+    opacity: 0.7;
 }
+
+.botoesMenu {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 5px;
+}
+
+.botoesMenu button {
+    min-width: 42%;
+}
+
+.destaque {
+    background: #d9f5d7;
+    border-radius: 10px;
+    padding: 8px;
+    margin: 7px;
+    font-weight: bold;
+}
+
+.cartoes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin: 10px 0;
+}
+
+.cartao {
+    background: #e8f8e8;
+    border: 2px solid #8bc98b;
+    border-radius: 12px;
+    padding: 8px 4px;
+}
+
+.personagemEmoji {
+    font-size: 38px;
+}
+
+.cartao p {
+    margin: 5px;
+    font-size: 14px;
+}
+
+.moedasMenu {
+    font-weight: bold;
+    font-size: 17px;
+    margin: 7px;
+}
+
+.telaInterna { display: none; }
 
 #recordeInicio {
     font-weight: bold;
-    font-size: 18px;
+    font-size: 17px;
 }
 
 #jogo {
@@ -94,7 +146,7 @@ button:active {
 }
 
 #jogo h1 {
-    font-size: 23px;
+    font-size: 22px;
     margin: 3px;
 }
 
@@ -102,8 +154,8 @@ button:active {
     display: flex;
     justify-content: center;
     flex-wrap: wrap;
-    gap: 18px;
-    font-size: 16px;
+    gap: 15px;
+    font-size: 15px;
     font-weight: bold;
     margin: 3px;
 }
@@ -119,8 +171,6 @@ button:active {
     overflow: hidden;
 }
 
-/* CENÁRIO */
-
 .nuvem {
     position: absolute;
     font-size: 35px;
@@ -128,14 +178,8 @@ button:active {
     opacity: 0.9;
 }
 
-.nuvem1 {
-    left: 15%;
-}
-
-.nuvem2 {
-    left: 65%;
-    top: 35px;
-}
+.nuvem1 { left: 15%; }
+.nuvem2 { left: 65%; top: 35px; }
 
 .montanha {
     position: absolute;
@@ -144,9 +188,7 @@ button:active {
     opacity: 0.55;
 }
 
-.montanha1 {
-    left: 12%;
-}
+.montanha1 { left: 12%; }
 
 .montanha2 {
     right: 15%;
@@ -163,16 +205,12 @@ button:active {
     opacity: 0.65;
 }
 
-.colina1 {
-    left: -15%;
-}
+.colina1 { left: -15%; }
 
 .colina2 {
     right: -15%;
     height: 85px;
 }
-
-/* CHÃO */
 
 #chao {
     width: 100%;
@@ -183,8 +221,6 @@ button:active {
     border-top: 5px solid #176b32;
 }
 
-/* CABRINHA */
-
 #cabrinha {
     font-size: 40px;
     position: absolute;
@@ -194,9 +230,7 @@ button:active {
     z-index: 3;
 }
 
-#cabrinha span {
-    display: block;
-}
+#cabrinha span { display: block; }
 
 #cabrinha.andando span {
     animation: correr 0.22s infinite alternate;
@@ -215,8 +249,6 @@ button:active {
     from { transform: rotate(-8deg); }
     to { transform: rotate(8deg); }
 }
-
-/* OBSTÁCULOS E MOEDAS */
 
 .obstaculo {
     font-size: 32px;
@@ -241,8 +273,6 @@ button:active {
     to { transform: scale(1.15); }
 }
 
-/* CONTROLES */
-
 #controles {
     display: flex;
     justify-content: space-between;
@@ -256,6 +286,7 @@ button:active {
     height: 54px;
     padding: 3px;
     font-size: 25px;
+    touch-action: none;
 }
 
 #mensagem {
@@ -271,8 +302,6 @@ button:active {
     padding: 9px 18px;
     font-size: 17px;
 }
-
-/* AVISO DE TELA */
 
 #avisoGirar {
     display: none;
@@ -294,9 +323,7 @@ button:active {
 }
 
 @media (orientation: portrait) {
-    body.jogando #avisoGirar {
-        display: flex;
-    }
+    body.jogando #avisoGirar { display: flex; }
 }
 </style>
 </head>
@@ -304,11 +331,11 @@ button:active {
 <body>
 
 <div id="inicio">
+
     <h1>🐐 JOGO DA CABRINHA</h1>
+    <div class="logo" id="logoMenu">🐐</div>
 
-    <div class="logo">🐐</div>
-
-    <div class="painel">
+    <div class="painel" id="menuPrincipal">
         <h2>Prepare-se para a aventura!</h2>
 
         <p class="instrucao">⬅️ Segure para andar à esquerda</p>
@@ -317,9 +344,39 @@ button:active {
         <p class="instrucao">🪙 Pule para pegar moedas!</p>
 
         <p id="recordeInicio">🏆 Recorde: 0</p>
+        <p class="moedasMenu" id="saldoMenu">🪙 Moedas: 0</p>
 
         <button onclick="comecarJogo()">COMEÇAR JOGO</button>
+
+        <div class="botoesMenu">
+            <button onclick="abrirTela('personagens')">🐐 Personagens</button>
+            <button onclick="abrirTela('loja')">🎨 Loja</button>
+            <button onclick="abrirTela('missoes')">🎯 Missões</button>
+        </div>
     </div>
+
+    <div class="painel telaInterna" id="telaPersonagens">
+        <h2>🐐 Escolha seu personagem</h2>
+        <p class="moedasMenu" id="saldoPersonagens"></p>
+        <div class="cartoes" id="listaPersonagens"></div>
+        <button onclick="abrirTela('menu')">VOLTAR</button>
+    </div>
+
+    <div class="painel telaInterna" id="telaLoja">
+        <h2>🎨 Loja de skins</h2>
+        <p>Use suas moedas para desbloquear personagens!</p>
+        <p class="moedasMenu" id="saldoLoja"></p>
+        <div class="cartoes" id="listaLoja"></div>
+        <button onclick="abrirTela('menu')">VOLTAR</button>
+    </div>
+
+    <div class="painel telaInterna" id="telaMissoes">
+        <h2>🎯 Quadro de missões</h2>
+        <p>Complete objetivos e ganhe moedas!</p>
+        <div id="listaMissoes"></div>
+        <button onclick="abrirTela('menu')">VOLTAR</button>
+    </div>
+
 </div>
 
 <div id="jogo">
@@ -376,6 +433,10 @@ button:active {
 </div>
 
 <script>
+// =====================================
+// DADOS E SALVAMENTO
+// =====================================
+
 let posicao = 30;
 let altura = 42;
 let velocidadePulo = 0;
@@ -390,20 +451,297 @@ let totalMoedas = 0;
 let velocidadePedra = 3;
 
 let recorde = Number(localStorage.getItem("recordeCabrinha")) || 0;
+let saldoMoedas = Number(localStorage.getItem("saldoCabrinha")) || 0;
 
 let pedras = [];
 let moedasDoJogo = [];
 let ultimoTempo = 0;
 let audio;
 
+const personagens = [
+    { id: "cabra", nome: "Cabrinha", emoji: "🐐", preco: 0 },
+    { id: "ovelha", nome: "Ovelhinha", emoji: "🐑", preco: 20 },
+    { id: "vaca", nome: "Vaquinha", emoji: "🐮", preco: 35 },
+    { id: "porco", nome: "Porquinho", emoji: "🐷", preco: 50 },
+    { id: "raposa", nome: "Raposa", emoji: "🦊", preco: 70 }
+];
+
+let skinsDesbloqueadas = JSON.parse(
+    localStorage.getItem("skinsCabrinha") || '["cabra"]'
+);
+
+let personagemSelecionado =
+    localStorage.getItem("personagemCabrinha") || "cabra";
+
+const missoes = [
+    {
+        id: "moedas",
+        nome: "Caçador de moedas",
+        descricao: "Colete 10 moedas durante suas partidas.",
+        objetivo: 10,
+        recompensa: 15
+    },
+    {
+        id: "pontos",
+        nome: "Aventureiro",
+        descricao: "Consiga passar por 25 pedras.",
+        objetivo: 25,
+        recompensa: 20
+    },
+    {
+        id: "pulos",
+        nome: "Saltador profissional",
+        descricao: "Pule 20 vezes durante suas partidas.",
+        objetivo: 20,
+        recompensa: 25
+    }
+];
+
+let progressoMissoes = JSON.parse(
+    localStorage.getItem("missoesCabrinha") ||
+    '{"moedas":0,"pontos":0,"pulos":0}'
+);
+
+let missoesConcluidas = JSON.parse(
+    localStorage.getItem("missoesConcluidasCabrinha") || "[]"
+);
+
 const cabrinha = document.getElementById("cabrinha");
 const cenario = document.getElementById("cenario");
 const obstaculos = document.querySelectorAll(".obstaculo");
 const moedasElementos = document.querySelectorAll(".moeda");
 
-atualizarRecordes();
+function salvarDados() {
+    localStorage.setItem("saldoCabrinha", saldoMoedas);
+    localStorage.setItem("skinsCabrinha", JSON.stringify(skinsDesbloqueadas));
+    localStorage.setItem("personagemCabrinha", personagemSelecionado);
+    localStorage.setItem("missoesCabrinha", JSON.stringify(progressoMissoes));
+    localStorage.setItem("missoesConcluidasCabrinha", JSON.stringify(missoesConcluidas));
+}
 
+function personagemAtual() {
+    return personagens.find(p => p.id === personagemSelecionado) || personagens[0];
+}
+
+// =====================================
+// NAVEGAÇÃO DOS MENUS
+// =====================================
+
+function abrirTela(tela) {
+    document.getElementById("menuPrincipal").style.display = "none";
+
+    document.querySelectorAll(".telaInterna").forEach(elemento => {
+        elemento.style.display = "none";
+    });
+
+    if (tela === "menu") {
+        document.getElementById("menuPrincipal").style.display = "block";
+    }
+
+    if (tela === "personagens") {
+        document.getElementById("telaPersonagens").style.display = "block";
+        atualizarPersonagens();
+    }
+
+    if (tela === "loja") {
+        document.getElementById("telaLoja").style.display = "block";
+        atualizarLoja();
+    }
+
+    if (tela === "missoes") {
+        document.getElementById("telaMissoes").style.display = "block";
+        atualizarMissoes();
+    }
+
+    atualizarMenu();
+}
+
+// =====================================
+// PERSONAGENS
+// =====================================
+
+function atualizarPersonagens() {
+    let lista = document.getElementById("listaPersonagens");
+    lista.innerHTML = "";
+
+    document.getElementById("saldoPersonagens").textContent =
+        "🪙 Saldo: " + saldoMoedas;
+
+    personagens.forEach(personagem => {
+        let desbloqueado = skinsDesbloqueadas.includes(personagem.id);
+        let selecionado = personagemSelecionado === personagem.id;
+
+        let cartao = document.createElement("div");
+        cartao.className = "cartao";
+
+        cartao.innerHTML = `
+            <div class="personagemEmoji">${personagem.emoji}</div>
+            <p><b>${personagem.nome}</b></p>
+            <p>${selecionado ? "✅ Selecionado" : desbloqueado ? "Desbloqueado" : "🔒 Bloqueado"}</p>
+        `;
+
+        let botao = document.createElement("button");
+
+        if (selecionado) {
+            botao.textContent = "Em uso";
+            botao.disabled = true;
+        } else if (desbloqueado) {
+            botao.textContent = "Selecionar";
+            botao.onclick = () => selecionarPersonagem(personagem.id);
+        } else {
+            botao.textContent = "Ver na loja";
+            botao.onclick = () => abrirTela("loja");
+        }
+
+        cartao.appendChild(botao);
+        lista.appendChild(cartao);
+    });
+}
+
+function selecionarPersonagem(id) {
+    if (!skinsDesbloqueadas.includes(id)) return;
+
+    personagemSelecionado = id;
+    salvarDados();
+    atualizarPersonagens();
+    atualizarMenu();
+}
+
+// =====================================
+// LOJA
+// =====================================
+
+function atualizarLoja() {
+    let lista = document.getElementById("listaLoja");
+    lista.innerHTML = "";
+
+    document.getElementById("saldoLoja").textContent =
+        "🪙 Saldo: " + saldoMoedas;
+
+    personagens.forEach(personagem => {
+        let desbloqueado = skinsDesbloqueadas.includes(personagem.id);
+
+        let cartao = document.createElement("div");
+        cartao.className = "cartao";
+
+        cartao.innerHTML = `
+            <div class="personagemEmoji">${personagem.emoji}</div>
+            <p><b>${personagem.nome}</b></p>
+            <p>${desbloqueado ? "✅ Desbloqueado" : "🪙 " + personagem.preco + " moedas"}</p>
+        `;
+
+        let botao = document.createElement("button");
+
+        if (desbloqueado) {
+            botao.textContent = "Desbloqueado";
+            botao.disabled = true;
+        } else if (saldoMoedas >= personagem.preco) {
+            botao.textContent = "COMPRAR";
+            botao.onclick = () => comprarSkin(personagem.id);
+        } else {
+            botao.textContent = "Moedas insuficientes";
+            botao.disabled = true;
+        }
+
+        cartao.appendChild(botao);
+        lista.appendChild(cartao);
+    });
+}
+
+function comprarSkin(id) {
+    let personagem = personagens.find(p => p.id === id);
+
+    if (!personagem || skinsDesbloqueadas.includes(id)) return;
+    if (saldoMoedas < personagem.preco) return;
+
+    saldoMoedas -= personagem.preco;
+    skinsDesbloqueadas.push(id);
+
+    salvarDados();
+    atualizarLoja();
+    atualizarMenu();
+    atualizarMoedas();
+}
+
+// =====================================
+// MISSÕES
+// =====================================
+
+function registrarProgresso(tipo, quantidade = 1) {
+    if (progressoMissoes[tipo] === undefined) return;
+
+    progressoMissoes[tipo] += quantidade;
+
+    missoes.forEach(missao => {
+        if (
+            missao.id === tipo &&
+            progressoMissoes[tipo] >= missao.objetivo &&
+            !missoesConcluidas.includes(tipo)
+        ) {
+            missoesConcluidas.push(tipo);
+            saldoMoedas += missao.recompensa;
+
+            tocarSom("moeda");
+
+            document.getElementById("mensagem").textContent =
+                "🎉 MISSÃO CONCLUÍDA! +" + missao.recompensa + " moedas!";
+        }
+    });
+
+    salvarDados();
+    atualizarMenu();
+    atualizarMoedas();
+}
+
+function atualizarMissoes() {
+    let lista = document.getElementById("listaMissoes");
+    lista.innerHTML = "";
+
+    missoes.forEach(missao => {
+        let progresso = Math.min(progressoMissoes[missao.id], missao.objetivo);
+        let concluida = missoesConcluidas.includes(missao.id);
+
+        let cartao = document.createElement("div");
+        cartao.className = "cartao";
+        cartao.style.marginBottom = "8px";
+
+        cartao.innerHTML = `
+            <p><b>${missao.nome}</b></p>
+            <p>${missao.descricao}</p>
+            <p>${progresso} / ${missao.objetivo}</p>
+            <p>🏆 Recompensa: ${missao.recompensa} moedas</p>
+            <div class="destaque">${concluida ? "✅ MISSÃO CONCLUÍDA!" : "🔄 Em andamento"}</div>
+        `;
+
+        lista.appendChild(cartao);
+    });
+}
+
+// =====================================
+// ATUALIZAÇÃO DOS MENUS
+// =====================================
+
+function atualizarMenu() {
+    document.getElementById("recordeInicio").textContent =
+        "🏆 Recorde: " + recorde;
+
+    document.getElementById("saldoMenu").textContent =
+        "🪙 Moedas: " + saldoMoedas;
+
+    document.getElementById("logoMenu").textContent =
+        personagemAtual().emoji;
+}
+
+function atualizarRecordes() {
+    atualizarMenu();
+
+    document.getElementById("recordeJogo").textContent =
+        "🏆 Recorde: " + recorde;
+}
+
+// =====================================
 // SONS
+// =====================================
 
 function iniciarAudio() {
     if (!audio) {
@@ -426,6 +764,7 @@ function tocarSom(tipo) {
     };
 
     let notas = frequencias[tipo];
+    if (!notas) return;
 
     notas.forEach((frequencia, indice) => {
         let oscilador = audio.createOscillator();
@@ -452,7 +791,9 @@ function tocarSom(tipo) {
     });
 }
 
-// TELA CHEIA
+// =====================================
+// COMEÇAR JOGO
+// =====================================
 
 function comecarJogo() {
     iniciarAudio();
@@ -475,15 +816,9 @@ function comecarJogo() {
     jogarNovamente();
 }
 
-function atualizarRecordes() {
-    document.getElementById("recordeInicio").textContent =
-        "🏆 Recorde: " + recorde;
-
-    document.getElementById("recordeJogo").textContent =
-        "🏆 Recorde: " + recorde;
-}
-
+// =====================================
 // REINICIAR
+// =====================================
 
 function jogarNovamente() {
     posicao = 30;
@@ -503,6 +838,8 @@ function jogarNovamente() {
     document.getElementById("reiniciar").style.display = "none";
 
     cabrinha.classList.remove("andando", "pulando");
+
+    cabrinha.querySelector("span").textContent = personagemAtual().emoji;
 
     atualizarPontuacao();
     atualizarMoedas();
@@ -535,15 +872,15 @@ function jogarNovamente() {
 
         moeda.style.left = posicaoInicial + "px";
         moeda.style.display = "block";
-
-        // Alturas diferentes para as moedas
         moeda.style.bottom = [85, 115, 145][indice] + "px";
     });
 
     atualizarCabrinha();
 }
 
+// =====================================
 // PLACAR
+// =====================================
 
 function atualizarPontuacao() {
     document.getElementById("pontuacao").textContent =
@@ -551,19 +888,19 @@ function atualizarPontuacao() {
 
     if (pontos > recorde) {
         recorde = pontos;
-
         localStorage.setItem("recordeCabrinha", recorde);
-
         atualizarRecordes();
     }
 }
 
 function atualizarMoedas() {
     document.getElementById("moedas").textContent =
-        "🪙 Moedas: " + totalMoedas;
+        "🪙 Moedas: " + saldoMoedas;
 }
 
+// =====================================
 // MOVIMENTO
+// =====================================
 
 function atualizarCabrinha() {
     cabrinha.style.left = posicao + "px";
@@ -578,11 +915,14 @@ function pular() {
         cabrinha.classList.remove("andando");
         cabrinha.classList.add("pulando");
 
+        registrarProgresso("pulos");
         tocarSom("pulo");
     }
 }
 
+// =====================================
 // COLISÃO COM PEDRAS
+// =====================================
 
 function verificarColisao(pedra) {
     let cabra = cabrinha.getBoundingClientRect();
@@ -610,7 +950,9 @@ function verificarColisao(pedra) {
     }
 }
 
+// =====================================
 // COLETAR MOEDAS
+// =====================================
 
 function verificarMoedas() {
     let cabra = cabrinha.getBoundingClientRect();
@@ -630,14 +972,22 @@ function verificarMoedas() {
             moeda.elemento.style.display = "none";
 
             totalMoedas++;
+            saldoMoedas++;
+
+            salvarDados();
             atualizarMoedas();
+            atualizarMenu();
+
+            registrarProgresso("moedas");
 
             tocarSom("moeda");
         }
     });
 }
 
+// =====================================
 // LOOP PRINCIPAL
+// =====================================
 
 function atualizar(tempo) {
     let delta = ultimoTempo === 0
@@ -648,7 +998,6 @@ function atualizar(tempo) {
 
     if (jogoAtivo) {
 
-        // ANDAR
         if (indoDireita) {
             posicao += 4 * delta;
             cabrinha.style.transform = "scaleX(-1)";
@@ -664,7 +1013,6 @@ function atualizar(tempo) {
         if (posicao < 0) posicao = 0;
         if (posicao > limite) posicao = limite;
 
-        // ANIMAÇÃO DE CORRIDA
         if (indoDireita || indoEsquerda) {
             if (noChao) {
                 cabrinha.classList.add("andando");
@@ -673,7 +1021,6 @@ function atualizar(tempo) {
             cabrinha.classList.remove("andando");
         }
 
-        // PULO E GRAVIDADE
         if (!noChao) {
             altura += velocidadePulo * delta;
             velocidadePulo -= 0.8 * delta;
@@ -689,21 +1036,20 @@ function atualizar(tempo) {
 
         atualizarCabrinha();
 
-        // PEDRAS
         pedras.forEach((pedra) => {
             if (!jogoAtivo) return;
 
             pedra.x -= velocidadePedra * delta;
 
             if (pedra.x < -45) {
-                let maiorPosicao = Math.max(
-                    ...pedras.map(p => p.x)
-                );
+                let maiorPosicao = Math.max(...pedras.map(p => p.x));
 
                 pedra.x = maiorPosicao + 400;
 
                 pontos++;
                 atualizarPontuacao();
+
+                registrarProgresso("pontos");
                 tocarSom("ponto");
 
                 velocidadePedra = 3 + Math.floor(pontos / 5);
@@ -714,16 +1060,13 @@ function atualizar(tempo) {
             verificarColisao(pedra.elemento);
         });
 
-        // MOEDAS
         moedasDoJogo.forEach((moeda) => {
             if (!jogoAtivo) return;
 
             moeda.x -= velocidadePedra * delta;
 
             if (moeda.x < -40) {
-                let maiorPosicao = Math.max(
-                    ...moedasDoJogo.map(m => m.x)
-                );
+                let maiorPosicao = Math.max(...moedasDoJogo.map(m => m.x));
 
                 moeda.x = maiorPosicao + 550;
                 moeda.coletada = false;
@@ -739,7 +1082,9 @@ function atualizar(tempo) {
     requestAnimationFrame(atualizar);
 }
 
+// =====================================
 // BOTÕES DE SEGURAR
+// =====================================
 
 function configurarBotao(id, aoSegurar, aoSoltar) {
     let botao = document.getElementById(id);
@@ -769,6 +1114,16 @@ configurarBotao("direita",
 );
 
 configurarBotao("pulo", pular, () => {});
+
+// =====================================
+// INICIALIZAÇÃO
+// =====================================
+
+atualizarMenu();
+atualizarRecordes();
+atualizarMoedas();
+
+abrirTela("menu");
 
 requestAnimationFrame(atualizar);
 
