@@ -26,11 +26,6 @@ body {
     min-height: 100dvh;
 }
 
-h1 {
-    margin: 8px;
-    font-size: 30px;
-}
-
 #inicio {
     width: 100%;
     height: 100dvh;
@@ -43,6 +38,7 @@ h1 {
 
 #inicio h1 {
     font-size: clamp(28px, 6vw, 44px);
+    margin: 8px;
 }
 
 .logo {
@@ -105,8 +101,9 @@ button:active {
 #informacoes {
     display: flex;
     justify-content: center;
-    gap: 25px;
-    font-size: 17px;
+    flex-wrap: wrap;
+    gap: 18px;
+    font-size: 16px;
     font-weight: bold;
     margin: 3px;
 }
@@ -122,13 +119,71 @@ button:active {
     overflow: hidden;
 }
 
+/* CENÁRIO */
+
+.nuvem {
+    position: absolute;
+    font-size: 35px;
+    top: 12px;
+    opacity: 0.9;
+}
+
+.nuvem1 {
+    left: 15%;
+}
+
+.nuvem2 {
+    left: 65%;
+    top: 35px;
+}
+
+.montanha {
+    position: absolute;
+    bottom: 42px;
+    font-size: 95px;
+    opacity: 0.55;
+}
+
+.montanha1 {
+    left: 12%;
+}
+
+.montanha2 {
+    right: 15%;
+    font-size: 115px;
+}
+
+.colina {
+    position: absolute;
+    bottom: 35px;
+    width: 65%;
+    height: 65px;
+    background: #70bd55;
+    border-radius: 50% 50% 0 0;
+    opacity: 0.65;
+}
+
+.colina1 {
+    left: -15%;
+}
+
+.colina2 {
+    right: -15%;
+    height: 85px;
+}
+
+/* CHÃO */
+
 #chao {
     width: 100%;
     height: 42px;
     background: #238b37;
     position: absolute;
     bottom: 0;
+    border-top: 5px solid #176b32;
 }
+
+/* CABRINHA */
 
 #cabrinha {
     font-size: 40px;
@@ -136,14 +191,57 @@ button:active {
     bottom: 42px;
     left: 30px;
     transform: scaleX(-1);
+    z-index: 3;
 }
+
+#cabrinha span {
+    display: block;
+}
+
+#cabrinha.andando span {
+    animation: correr 0.22s infinite alternate;
+}
+
+#cabrinha.pulando span {
+    animation: puloVisual 0.2s infinite alternate;
+}
+
+@keyframes correr {
+    from { transform: translateY(0) rotate(-5deg); }
+    to { transform: translateY(-5px) rotate(5deg); }
+}
+
+@keyframes puloVisual {
+    from { transform: rotate(-8deg); }
+    to { transform: rotate(8deg); }
+}
+
+/* OBSTÁCULOS E MOEDAS */
 
 .obstaculo {
     font-size: 32px;
     position: absolute;
     bottom: 42px;
     left: 0;
+    z-index: 2;
 }
+
+.moeda {
+    position: absolute;
+    font-size: 25px;
+    z-index: 2;
+    bottom: 100px;
+    left: 0;
+    filter: drop-shadow(0 0 5px gold);
+    animation: brilhar 0.7s infinite alternate;
+}
+
+@keyframes brilhar {
+    from { transform: scale(0.9); }
+    to { transform: scale(1.15); }
+}
+
+/* CONTROLES */
 
 #controles {
     display: flex;
@@ -174,6 +272,8 @@ button:active {
     font-size: 17px;
 }
 
+/* AVISO DE TELA */
+
 #avisoGirar {
     display: none;
     position: fixed;
@@ -194,7 +294,7 @@ button:active {
 }
 
 @media (orientation: portrait) {
-    #avisoGirar {
+    body.jogando #avisoGirar {
         display: flex;
     }
 }
@@ -213,7 +313,8 @@ button:active {
 
         <p class="instrucao">⬅️ Segure para andar à esquerda</p>
         <p class="instrucao">➡️ Segure para andar à direita</p>
-        <p class="instrucao">⬆️ Aperte para pular as pedras</p>
+        <p class="instrucao">⬆️ Aperte para pular</p>
+        <p class="instrucao">🪙 Pule para pegar moedas!</p>
 
         <p id="recordeInicio">🏆 Recorde: 0</p>
 
@@ -227,15 +328,30 @@ button:active {
 
     <div id="informacoes">
         <span id="pontuacao">Pontos: 0</span>
+        <span id="moedas">🪙 Moedas: 0</span>
         <span id="recordeJogo">🏆 Recorde: 0</span>
     </div>
 
     <div id="cenario">
-        <div id="cabrinha">🐐</div>
+
+        <div class="nuvem nuvem1">☁️</div>
+        <div class="nuvem nuvem2">☁️</div>
+
+        <div class="montanha montanha1">⛰️</div>
+        <div class="montanha montanha2">⛰️</div>
+
+        <div class="colina colina1"></div>
+        <div class="colina colina2"></div>
+
+        <div id="cabrinha"><span>🐐</span></div>
 
         <div class="obstaculo">🪨</div>
         <div class="obstaculo">🪨</div>
         <div class="obstaculo">🪨</div>
+
+        <div class="moeda">🪙</div>
+        <div class="moeda">🪙</div>
+        <div class="moeda">🪙</div>
 
         <div id="chao"></div>
     </div>
@@ -252,11 +368,11 @@ button:active {
         <button id="direita">➡️</button>
     </div>
 
-    <div id="avisoGirar">
-        <span>📱 ↪️</span>
-        GIRE O CELULAR PARA JOGAR DEITADO!
-    </div>
+</div>
 
+<div id="avisoGirar">
+    <span>📱 ↪️</span>
+    GIRE O CELULAR PARA JOGAR DEITADO!
 </div>
 
 <script>
@@ -270,22 +386,25 @@ let indoEsquerda = false;
 let indoDireita = false;
 
 let pontos = 0;
+let totalMoedas = 0;
 let velocidadePedra = 3;
 
 let recorde = Number(localStorage.getItem("recordeCabrinha")) || 0;
 
 let pedras = [];
+let moedasDoJogo = [];
 let ultimoTempo = 0;
-
 let audio;
 
 const cabrinha = document.getElementById("cabrinha");
 const cenario = document.getElementById("cenario");
 const obstaculos = document.querySelectorAll(".obstaculo");
+const moedasElementos = document.querySelectorAll(".moeda");
 
 atualizarRecordes();
 
-// SISTEMA DE SONS
+// SONS
+
 function iniciarAudio() {
     if (!audio) {
         audio = new (window.AudioContext || window.webkitAudioContext)();
@@ -302,7 +421,8 @@ function tocarSom(tipo) {
     let frequencias = {
         pulo: [450],
         ponto: [600, 800],
-        derrota: [300, 220, 150]
+        derrota: [300, 220, 150],
+        moeda: [750, 950, 1150]
     };
 
     let notas = frequencias[tipo];
@@ -332,9 +452,12 @@ function tocarSom(tipo) {
     });
 }
 
-// TELA INICIAL E TELA CHEIA
+// TELA CHEIA
+
 function comecarJogo() {
     iniciarAudio();
+
+    document.body.classList.add("jogando");
 
     if (document.documentElement.requestFullscreen) {
         document.documentElement.requestFullscreen()
@@ -360,6 +483,8 @@ function atualizarRecordes() {
         "🏆 Recorde: " + recorde;
 }
 
+// REINICIAR
+
 function jogarNovamente() {
     posicao = 30;
     altura = 42;
@@ -367,6 +492,7 @@ function jogarNovamente() {
     noChao = true;
 
     pontos = 0;
+    totalMoedas = 0;
     velocidadePedra = 3;
 
     indoEsquerda = false;
@@ -376,7 +502,10 @@ function jogarNovamente() {
     document.getElementById("mensagem").textContent = "";
     document.getElementById("reiniciar").style.display = "none";
 
+    cabrinha.classList.remove("andando", "pulando");
+
     atualizarPontuacao();
+    atualizarMoedas();
 
     cabrinha.style.transform = "scaleX(-1)";
 
@@ -393,8 +522,28 @@ function jogarNovamente() {
         pedra.style.left = posicaoInicial + "px";
     });
 
+    moedasDoJogo = [];
+
+    moedasElementos.forEach((moeda, indice) => {
+        let posicaoInicial = cenario.clientWidth + 250 + indice * 550;
+
+        moedasDoJogo.push({
+            elemento: moeda,
+            x: posicaoInicial,
+            coletada: false
+        });
+
+        moeda.style.left = posicaoInicial + "px";
+        moeda.style.display = "block";
+
+        // Alturas diferentes para as moedas
+        moeda.style.bottom = [85, 115, 145][indice] + "px";
+    });
+
     atualizarCabrinha();
 }
+
+// PLACAR
 
 function atualizarPontuacao() {
     document.getElementById("pontuacao").textContent =
@@ -409,6 +558,13 @@ function atualizarPontuacao() {
     }
 }
 
+function atualizarMoedas() {
+    document.getElementById("moedas").textContent =
+        "🪙 Moedas: " + totalMoedas;
+}
+
+// MOVIMENTO
+
 function atualizarCabrinha() {
     cabrinha.style.left = posicao + "px";
     cabrinha.style.bottom = altura + "px";
@@ -418,9 +574,15 @@ function pular() {
     if (noChao && jogoAtivo) {
         velocidadePulo = 15;
         noChao = false;
+
+        cabrinha.classList.remove("andando");
+        cabrinha.classList.add("pulando");
+
         tocarSom("pulo");
     }
 }
+
+// COLISÃO COM PEDRAS
 
 function verificarColisao(pedra) {
     let cabra = cabrinha.getBoundingClientRect();
@@ -437,6 +599,8 @@ function verificarColisao(pedra) {
         indoDireita = false;
         indoEsquerda = false;
 
+        cabrinha.classList.remove("andando", "pulando");
+
         tocarSom("derrota");
 
         document.getElementById("mensagem").textContent =
@@ -445,6 +609,35 @@ function verificarColisao(pedra) {
         document.getElementById("reiniciar").style.display = "block";
     }
 }
+
+// COLETAR MOEDAS
+
+function verificarMoedas() {
+    let cabra = cabrinha.getBoundingClientRect();
+
+    moedasDoJogo.forEach((moeda) => {
+        if (moeda.coletada) return;
+
+        let moedaRect = moeda.elemento.getBoundingClientRect();
+
+        if (
+            cabra.right > moedaRect.left &&
+            cabra.left < moedaRect.right &&
+            cabra.bottom > moedaRect.top &&
+            cabra.top < moedaRect.bottom
+        ) {
+            moeda.coletada = true;
+            moeda.elemento.style.display = "none";
+
+            totalMoedas++;
+            atualizarMoedas();
+
+            tocarSom("moeda");
+        }
+    });
+}
+
+// LOOP PRINCIPAL
 
 function atualizar(tempo) {
     let delta = ultimoTempo === 0
@@ -455,6 +648,7 @@ function atualizar(tempo) {
 
     if (jogoAtivo) {
 
+        // ANDAR
         if (indoDireita) {
             posicao += 4 * delta;
             cabrinha.style.transform = "scaleX(-1)";
@@ -470,6 +664,16 @@ function atualizar(tempo) {
         if (posicao < 0) posicao = 0;
         if (posicao > limite) posicao = limite;
 
+        // ANIMAÇÃO DE CORRIDA
+        if (indoDireita || indoEsquerda) {
+            if (noChao) {
+                cabrinha.classList.add("andando");
+            }
+        } else {
+            cabrinha.classList.remove("andando");
+        }
+
+        // PULO E GRAVIDADE
         if (!noChao) {
             altura += velocidadePulo * delta;
             velocidadePulo -= 0.8 * delta;
@@ -478,11 +682,14 @@ function atualizar(tempo) {
                 altura = 42;
                 velocidadePulo = 0;
                 noChao = true;
+
+                cabrinha.classList.remove("pulando");
             }
         }
 
         atualizarCabrinha();
 
+        // PEDRAS
         pedras.forEach((pedra) => {
             if (!jogoAtivo) return;
 
@@ -506,12 +713,34 @@ function atualizar(tempo) {
 
             verificarColisao(pedra.elemento);
         });
+
+        // MOEDAS
+        moedasDoJogo.forEach((moeda) => {
+            if (!jogoAtivo) return;
+
+            moeda.x -= velocidadePedra * delta;
+
+            if (moeda.x < -40) {
+                let maiorPosicao = Math.max(
+                    ...moedasDoJogo.map(m => m.x)
+                );
+
+                moeda.x = maiorPosicao + 550;
+                moeda.coletada = false;
+                moeda.elemento.style.display = "block";
+            }
+
+            moeda.elemento.style.left = moeda.x + "px";
+        });
+
+        verificarMoedas();
     }
 
     requestAnimationFrame(atualizar);
 }
 
-// CONTROLES DE SEGURAR
+// BOTÕES DE SEGURAR
+
 function configurarBotao(id, aoSegurar, aoSoltar) {
     let botao = document.getElementById(id);
 
