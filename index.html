@@ -36,6 +36,11 @@
             display: none;
         }
 
+        #pontuacao {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
         #cenario {
             width: 90%;
             height: 300px;
@@ -59,13 +64,14 @@
             position: absolute;
             bottom: 55px;
             left: 30px;
+            transform: scaleX(1);
         }
 
-        #obstaculo {
+        .obstaculo {
             font-size: 35px;
             position: absolute;
             bottom: 55px;
-            left: 250px;
+            left: 0;
         }
 
         #controles {
@@ -103,9 +109,15 @@
     <div id="jogo">
         <h1>A aventura começou!</h1>
 
+        <p id="pontuacao">Pontos: 0</p>
+
         <div id="cenario">
             <div id="cabrinha">🐐</div>
-            <div id="obstaculo">🪨</div>
+
+            <div class="obstaculo">🪨</div>
+            <div class="obstaculo">🪨</div>
+            <div class="obstaculo">🪨</div>
+
             <div id="chao"></div>
         </div>
 
@@ -127,57 +139,73 @@
         let altura = 55;
         let velocidadePulo = 0;
         let noChao = true;
-        let jogoAtivo = true;
-
-        let posicaoPedra = 250;
+        let jogoAtivo = false;
 
         let indoEsquerda = false;
         let indoDireita = false;
+
+        let pontos = 0;
+        let velocidadePedra = 3;
+
+        let pedras = [];
+        let ultimoTempo = 0;
+
+        const cabrinha = document.getElementById("cabrinha");
+        const cenario = document.getElementById("cenario");
+
+        const obstaculos = document.querySelectorAll(".obstaculo");
 
         function comecarJogo() {
             document.getElementById("inicio").style.display = "none";
             document.getElementById("jogo").style.display = "block";
 
-            reiniciarPartida();
+            jogarNovamente();
         }
 
         function jogarNovamente() {
-            reiniciarPartida();
-        }
-
-        function reiniciarPartida() {
             posicao = 30;
             altura = 55;
             velocidadePulo = 0;
             noChao = true;
-            jogoAtivo = true;
+
+            pontos = 0;
+            velocidadePedra = 3;
 
             indoEsquerda = false;
             indoDireita = false;
-
-            let cenario = document.getElementById("cenario");
-
-            posicaoPedra = cenario.clientWidth - 45;
+            jogoAtivo = true;
 
             document.getElementById("mensagem").textContent = "";
             document.getElementById("reiniciar").style.display = "none";
 
-            document.getElementById("cabrinha").style.left = posicao + "px";
-            document.getElementById("cabrinha").style.bottom = altura + "px";
+            atualizarPontuacao();
 
-            atualizarPedra();
+            cabrinha.style.transform = "scaleX(1)";
+
+            pedras = [];
+
+            obstaculos.forEach((pedra, indice) => {
+                let posicaoInicial = cenario.clientWidth + 100 + indice * 220;
+
+                pedras.push({
+                    elemento: pedra,
+                    x: posicaoInicial
+                });
+
+                pedra.style.left = posicaoInicial + "px";
+            });
+
+            atualizarCabrinha();
+        }
+
+        function atualizarPontuacao() {
+            document.getElementById("pontuacao").textContent =
+                "Pontos: " + pontos;
         }
 
         function atualizarCabrinha() {
-            let cabrinha = document.getElementById("cabrinha");
-
             cabrinha.style.left = posicao + "px";
             cabrinha.style.bottom = altura + "px";
-        }
-
-        function atualizarPedra() {
-            document.getElementById("obstaculo").style.left =
-                posicaoPedra + "px";
         }
 
         function pular() {
@@ -187,18 +215,15 @@
             }
         }
 
-        function verificarColisao() {
-            let cabrinha = document.getElementById("cabrinha");
-            let obstaculo = document.getElementById("obstaculo");
-
+        function verificarColisao(pedra) {
             let cabra = cabrinha.getBoundingClientRect();
-            let pedra = obstaculo.getBoundingClientRect();
+            let rocha = pedra.getBoundingClientRect();
 
             if (
-                cabra.right > pedra.left &&
-                cabra.left < pedra.right &&
-                cabra.bottom > pedra.top &&
-                cabra.top < pedra.bottom
+                cabra.right > rocha.left &&
+                cabra.left < rocha.right &&
+                cabra.bottom > rocha.top &&
+                cabra.top < rocha.bottom
             ) {
                 jogoAtivo = false;
 
@@ -212,41 +237,72 @@
             }
         }
 
-        function gravidade() {
-            if (!jogoAtivo) return;
+        function atualizar(tempo) {
+            let delta = ultimoTempo === 0
+                ? 1
+                : Math.min((tempo - ultimoTempo) / 16.67, 2);
 
-            let cenario = document.getElementById("cenario");
-            let limite = cenario.clientWidth - 55;
+            ultimoTempo = tempo;
 
-            if (indoDireita) posicao += 4;
-            if (indoEsquerda) posicao -= 4;
+            if (jogoAtivo) {
 
-            if (posicao < 0) posicao = 0;
-            if (posicao > limite) posicao = limite;
-
-            if (!noChao) {
-                altura += velocidadePulo;
-                velocidadePulo -= 0.8;
-
-                if (altura <= 55) {
-                    altura = 55;
-                    velocidadePulo = 0;
-                    noChao = true;
+                // Movimento da cabrinha
+                if (indoDireita) {
+                    posicao += 4 * delta;
+                    cabrinha.style.transform = "scaleX(1)";
                 }
+
+                if (indoEsquerda) {
+                    posicao -= 4 * delta;
+                    cabrinha.style.transform = "scaleX(-1)";
+                }
+
+                let limite = cenario.clientWidth - 55;
+
+                if (posicao < 0) posicao = 0;
+                if (posicao > limite) posicao = limite;
+
+                // Pulo e gravidade
+                if (!noChao) {
+                    altura += velocidadePulo * delta;
+                    velocidadePulo -= 0.8 * delta;
+
+                    if (altura <= 55) {
+                        altura = 55;
+                        velocidadePulo = 0;
+                        noChao = true;
+                    }
+                }
+
+                atualizarCabrinha();
+
+                // Movimento das pedras
+                pedras.forEach((pedra) => {
+
+                    pedra.x -= velocidadePedra * delta;
+
+                    // Pedra ultrapassada
+                    if (pedra.x < -45) {
+                        let maiorPosicao = Math.max(
+                            ...pedras.map(p => p.x)
+                        );
+
+                        pedra.x = maiorPosicao + 220;
+
+                        pontos++;
+                        atualizarPontuacao();
+
+                        // Aumenta a velocidade a cada 5 pontos
+                        velocidadePedra = 3 + Math.floor(pontos / 5);
+                    }
+
+                    pedra.elemento.style.left = pedra.x + "px";
+
+                    verificarColisao(pedra.elemento);
+                });
             }
 
-            // Movimento da pedra
-            posicaoPedra -= 3;
-
-            // A pedra volta quando sai do cenário
-            if (posicaoPedra < -45) {
-                posicaoPedra = cenario.clientWidth;
-            }
-
-            atualizarCabrinha();
-            atualizarPedra();
-
-            verificarColisao();
+            requestAnimationFrame(atualizar);
         }
 
         function configurarBotao(id, aoSegurar, aoSoltar) {
@@ -278,7 +334,8 @@
 
         configurarBotao("pulo", pular, () => {});
 
-        setInterval(gravidade, 30);
+        requestAnimationFrame(atualizar);
+
     </script>
 
 </body>
