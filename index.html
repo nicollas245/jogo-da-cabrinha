@@ -21,7 +21,6 @@
         h1 {
             color: darkgreen;
             font-size: 58px;
-            margin: 10px;
         }
 
         p {
@@ -35,13 +34,35 @@
             color: white;
             border: none;
             border-radius: 16px;
+            cursor: pointer;
+        }
+
+        #jogo {
+            display: none;
         }
     </style>
 </head>
 
 <body>
-    <h1>Jogo da Cabrinha</h1>
-    <p>Prepare-se para a aventura!</p>
-    <button>COMEÇAR JOGO</button>
+
+    <div id="inicio">
+        <h1>Jogo da Cabrinha</h1>
+        <p>Prepare-se para a aventura!</p>
+        <button onclick="comecarJogo()">COMEÇAR JOGO</button>
+    </div>
+
+    <div id="jogo">
+        <h1>A aventura começou!</h1>
+        <p>🐐 Prepare-se, cabrinha!</p>
+    </div>
+
+    <script>
+        function comecarJogo() {
+            document.getElementById("inicio").style.display = "none";
+
+            document.getElementById("jogo").style.display = "block";
+        }
+    </script>
+
 </body>
 </html>
