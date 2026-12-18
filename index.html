@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Jogo da Cabrinha 5.0</title>
+<title>Jogo da Cabrinha 5.0.1</title>
 
 <style>
 * { box-sizing: border-box; }
@@ -116,9 +116,7 @@ button:disabled {
     padding: 8px 4px;
 }
 
-.personagemEmoji {
-    font-size: 38px;
-}
+.personagemEmoji { font-size: 38px; }
 
 .cartao p {
     margin: 5px;
@@ -296,7 +294,7 @@ button:disabled {
     margin: 3px;
 }
 
-#reiniciar {
+#reiniciar, #voltarMenu {
     display: none;
     margin: 5px auto;
     padding: 9px 18px;
@@ -419,6 +417,10 @@ button:disabled {
         JOGAR NOVAMENTE
     </button>
 
+    <button id="voltarMenu" onclick="voltarAoMenu()">
+        🏠 VOLTAR AO MENU
+    </button>
+
     <div id="controles">
         <button id="esquerda">⬅️</button>
         <button id="pulo">⬆️</button>
@@ -433,6 +435,7 @@ button:disabled {
 </div>
 
 <script>
+
 // =====================================
 // DADOS E SALVAMENTO
 // =====================================
@@ -836,6 +839,7 @@ function jogarNovamente() {
 
     document.getElementById("mensagem").textContent = "";
     document.getElementById("reiniciar").style.display = "none";
+    document.getElementById("voltarMenu").style.display = "none";
 
     cabrinha.classList.remove("andando", "pulando");
 
@@ -876,6 +880,33 @@ function jogarNovamente() {
     });
 
     atualizarCabrinha();
+}
+
+// =====================================
+// VOLTAR AO MENU
+// =====================================
+
+function voltarAoMenu() {
+    jogoAtivo = false;
+
+    indoDireita = false;
+    indoEsquerda = false;
+
+    cabrinha.classList.remove("andando", "pulando");
+
+    document.getElementById("jogo").style.display = "none";
+    document.getElementById("inicio").style.display = "flex";
+
+    document.getElementById("reiniciar").style.display = "none";
+    document.getElementById("voltarMenu").style.display = "none";
+
+    document.body.classList.remove("jogando");
+
+    if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+    }
+
+    abrirTela("menu");
 }
 
 // =====================================
@@ -947,6 +978,7 @@ function verificarColisao(pedra) {
             "FIM DE JOGO! Pontuação: " + pontos;
 
         document.getElementById("reiniciar").style.display = "block";
+        document.getElementById("voltarMenu").style.display = "block";
     }
 }
 
