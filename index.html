@@ -84,6 +84,11 @@
             font-weight: bold;
             color: darkred;
         }
+
+        #reiniciar {
+            display: none;
+            margin: 15px auto;
+        }
     </style>
 </head>
 
@@ -106,6 +111,10 @@
 
         <p id="mensagem"></p>
 
+        <button id="reiniciar" onclick="jogarNovamente()">
+            JOGAR NOVAMENTE
+        </button>
+
         <div id="controles">
             <button id="esquerda">⬅️</button>
             <button id="pulo">⬆️</button>
@@ -120,12 +129,43 @@
         let noChao = true;
         let jogoAtivo = true;
 
+        let posicaoPedra = 250;
+
         let indoEsquerda = false;
         let indoDireita = false;
 
         function comecarJogo() {
             document.getElementById("inicio").style.display = "none";
             document.getElementById("jogo").style.display = "block";
+
+            reiniciarPartida();
+        }
+
+        function jogarNovamente() {
+            reiniciarPartida();
+        }
+
+        function reiniciarPartida() {
+            posicao = 30;
+            altura = 55;
+            velocidadePulo = 0;
+            noChao = true;
+            jogoAtivo = true;
+
+            indoEsquerda = false;
+            indoDireita = false;
+
+            let cenario = document.getElementById("cenario");
+
+            posicaoPedra = cenario.clientWidth - 45;
+
+            document.getElementById("mensagem").textContent = "";
+            document.getElementById("reiniciar").style.display = "none";
+
+            document.getElementById("cabrinha").style.left = posicao + "px";
+            document.getElementById("cabrinha").style.bottom = altura + "px";
+
+            atualizarPedra();
         }
 
         function atualizarCabrinha() {
@@ -133,6 +173,11 @@
 
             cabrinha.style.left = posicao + "px";
             cabrinha.style.bottom = altura + "px";
+        }
+
+        function atualizarPedra() {
+            document.getElementById("obstaculo").style.left =
+                posicaoPedra + "px";
         }
 
         function pular() {
@@ -156,8 +201,14 @@
                 cabra.top < pedra.bottom
             ) {
                 jogoAtivo = false;
+
+                indoDireita = false;
+                indoEsquerda = false;
+
                 document.getElementById("mensagem").textContent =
                     "A cabrinha bateu na pedra! FIM DE JOGO!";
+
+                document.getElementById("reiniciar").style.display = "block";
             }
         }
 
@@ -184,7 +235,17 @@
                 }
             }
 
+            // Movimento da pedra
+            posicaoPedra -= 3;
+
+            // A pedra volta quando sai do cenário
+            if (posicaoPedra < -45) {
+                posicaoPedra = cenario.clientWidth;
+            }
+
             atualizarCabrinha();
+            atualizarPedra();
+
             verificarColisao();
         }
 
@@ -193,6 +254,9 @@
 
             botao.addEventListener("pointerdown", function(event) {
                 event.preventDefault();
+
+                if (!jogoAtivo) return;
+
                 botao.setPointerCapture(event.pointerId);
                 aoSegurar();
             });
