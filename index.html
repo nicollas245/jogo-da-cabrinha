@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Jogo da Cabrinha 12.0</title>
+<title>Jogo da Cabrinha 12.1</title>
 
 <style>
 * {
@@ -21,7 +21,7 @@ body {
 }
 
 button {
-    border: none;
+    border: 0;
     border-radius: 13px;
     padding: 12px 20px;
     font-size: 16px;
@@ -39,41 +39,57 @@ button:active {
     display: none;
     width: 100%;
     height: 100dvh;
-    min-height: 100%;
     padding: 18px;
     text-align: center;
     overflow-y: auto;
+    overscroll-behavior: contain;
 }
 
 .tela.ativa {
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-start;
+}
+
+#menu.ativa {
+    justify-content: flex-start;
+    padding-top: 12px;
+    padding-bottom: 25px;
 }
 
 .logo {
-    font-size: clamp(38px, 8vw, 70px);
+    font-size: clamp(38px, 8vw, 65px);
     margin: 5px;
     text-shadow: 0 5px 0 #173b5e;
 }
 
 .subtitulo {
     color: #a9d9ff;
-    margin-bottom: 25px;
+    margin-bottom: 12px;
 }
 
 .menu-botoes {
-    display: flex;
-    flex-direction: column;
-    gap: 11px;
-    width: min(310px, 90%);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    width: min(420px, 95%);
+    margin: 10px auto;
 }
 
 .menu-botoes button {
-    padding: 15px;
+    min-height: 52px;
+    padding: 12px 7px;
     background: linear-gradient(135deg, #278ce7, #1556a7);
     box-shadow: 0 4px 0 #0b376d;
+    font-size: 14px;
+}
+
+.menu-botoes button:first-child {
+    grid-column: 1 / -1;
+    background: linear-gradient(135deg, #28b879, #13734e);
+    box-shadow: 0 4px 0 #095137;
+    font-size: 18px;
 }
 
 .secundario {
@@ -86,7 +102,7 @@ button:active {
     background: #1c3153;
     border: 2px solid #3f6594;
     border-radius: 18px;
-    padding: 20px;
+    padding: 15px;
     margin: 8px;
 }
 
@@ -103,6 +119,14 @@ button:active {
     inset: 0;
     overflow: hidden;
     background: linear-gradient(#75caff 0%, #c9edff 72%, #65b84e 72%);
+}
+
+#cenario.deserto {
+    background: linear-gradient(#f4b86a 0%, #ffdb9b 72%, #d79b43 72%);
+}
+
+#cenario.neve {
+    background: linear-gradient(#b8e6ff 0%, #eaf8ff 72%, #e7f6ff 72%);
 }
 
 .sol {
@@ -130,6 +154,14 @@ button:active {
 .m2 { left: 48%; border-bottom-color: #91b0ce; }
 .m3 { left: 80%; border-bottom-color: #668db6; }
 
+.deserto .montanha {
+    border-bottom-color: #c58b55;
+}
+
+.neve .montanha {
+    border-bottom-color: #d7e9f5;
+}
+
 .chao {
     position: absolute;
     bottom: 0;
@@ -139,6 +171,16 @@ button:active {
     border-top: 7px solid #368e3b;
 }
 
+.deserto .chao {
+    background: linear-gradient(#e7b45f, #bd8138);
+    border-color: #bd8138;
+}
+
+.neve .chao {
+    background: linear-gradient(#fff, #cce5f5);
+    border-color: #a7d2ed;
+}
+
 #cabrita {
     position: absolute;
     bottom: 28%;
@@ -146,7 +188,6 @@ button:active {
     font-size: clamp(45px, 8vw, 70px);
     z-index: 3;
     line-height: 1;
-    transition: transform .08s;
 }
 
 .pulando {
@@ -164,7 +205,6 @@ button:active {
     position: absolute;
     font-size: 30px;
     z-index: 2;
-    filter: drop-shadow(0 2px 4px #8a6500);
 }
 
 #hud {
@@ -298,9 +338,10 @@ input[type=range] {
 }
 
 #rodape {
-    margin-top: 18px;
+    margin-top: 15px;
     font-size: 12px;
     color: #a8bed9;
+    padding-bottom: 10px;
 }
 
 @media (orientation: portrait) {
@@ -310,20 +351,30 @@ input[type=range] {
 }
 
 @media (max-height: 450px) {
-    .tela {
-        padding: 8px;
+    #menu.ativa {
+        padding-top: 5px;
     }
+
     .logo {
         font-size: 38px;
     }
+
     .subtitulo {
-        margin-bottom: 10px;
+        margin-bottom: 5px;
     }
+
+    .painel {
+        padding: 8px;
+        margin: 5px;
+    }
+
     .menu-botoes {
         gap: 7px;
     }
+
     .menu-botoes button {
-        padding: 10px;
+        min-height: 42px;
+        padding: 8px;
     }
 }
 </style>
@@ -331,9 +382,11 @@ input[type=range] {
 
 <body>
 
+<!-- MENU -->
 <div id="menu" class="tela ativa">
+
     <div class="logo">🐐 CABRINHA</div>
-    <div class="subtitulo">VERSÃO 12.0 • A GRANDE AVENTURA</div>
+    <div class="subtitulo">VERSÃO 12.1 • A GRANDE AVENTURA</div>
 
     <div class="painel">
         <h2>Pronto para correr?</h2>
@@ -354,8 +407,10 @@ input[type=range] {
     <div id="rodape">Desenvolvido por você • Jogo da Cabrinha</div>
 </div>
 
+<!-- MAPAS -->
 <div id="mapas" class="tela">
     <h1>🌍 MAPAS</h1>
+
     <div class="cartoes">
         <div class="cartao">
             <div class="emoji">🌳</div>
@@ -363,12 +418,14 @@ input[type=range] {
             <p>O cenário clássico.</p>
             <button onclick="selecionarMapa('campo')">Selecionar</button>
         </div>
+
         <div class="cartao">
             <div class="emoji">🏜️</div>
             <h3>Deserto</h3>
             <p>Uma aventura quente.</p>
             <button onclick="selecionarMapa('deserto')">Selecionar</button>
         </div>
+
         <div class="cartao">
             <div class="emoji">❄️</div>
             <h3>Neve</h3>
@@ -376,13 +433,20 @@ input[type=range] {
             <button onclick="selecionarMapa('neve')">Selecionar</button>
         </div>
     </div>
-    <p id="mapaAtual">Mapa atual: Campo</p>
-    <button class="secundario" onclick="abrirTela('menu')">Voltar</button>
+
+    <div class="painel">
+        <h3 id="mapaAtual">Mapa atual: Campo</h3>
+        <p>O cenário escolhido será usado na próxima partida.</p>
+    </div>
+
+    <button class="secundario" onclick="abrirTela('menu')">Voltar ao menu</button>
 </div>
 
+<!-- LOJA -->
 <div id="loja" class="tela">
     <h1>🛍️ LOJA</h1>
     <p>Seu saldo: 🪙 <span id="saldoLoja">0</span></p>
+
     <div class="cartoes">
         <div class="cartao">
             <div class="emoji">🐐</div>
@@ -390,18 +454,21 @@ input[type=range] {
             <p>Grátis</p>
             <button onclick="comprarSkin('🐐',0)">Selecionar</button>
         </div>
+
         <div class="cartao">
             <div class="emoji">🐑</div>
             <h3>Ovelha</h3>
             <p>30 moedas</p>
             <button onclick="comprarSkin('🐑',30)">Comprar</button>
         </div>
+
         <div class="cartao">
             <div class="emoji">🦌</div>
             <h3>Cervo</h3>
             <p>60 moedas</p>
             <button onclick="comprarSkin('🦌',60)">Comprar</button>
         </div>
+
         <div class="cartao">
             <div class="emoji">🦄</div>
             <h3>Fantasia</h3>
@@ -409,22 +476,28 @@ input[type=range] {
             <button onclick="comprarSkin('🦄',100)">Comprar</button>
         </div>
     </div>
+
     <button class="secundario" onclick="abrirTela('menu')">Voltar</button>
 </div>
 
+<!-- MISSÕES -->
 <div id="missoes" class="tela">
     <h1>🎯 MISSÕES</h1>
+
     <div class="painel">
         <p>🪙 Colete 10 moedas: <span id="m1">0/10</span></p>
         <p>🪨 Passe por 25 pedras: <span id="m2">0/25</span></p>
         <p>🦘 Pule 20 vezes: <span id="m3">0/20</span></p>
         <p>As recompensas são concedidas automaticamente ao completar cada missão.</p>
     </div>
+
     <button class="secundario" onclick="abrirTela('menu')">Voltar</button>
 </div>
 
+<!-- ESTATÍSTICAS -->
 <div id="estatisticas" class="tela">
     <h1>📊 ESTATÍSTICAS</h1>
+
     <div class="painel">
         <h2>Seu progresso</h2>
         <p>🏆 Melhor pontuação: <span id="statRecorde">0</span></p>
@@ -433,29 +506,37 @@ input[type=range] {
         <p>🪨 Pedras ultrapassadas: <span id="statPedras">0</span></p>
         <p>🦘 Saltos: <span id="statSaltos">0</span></p>
     </div>
+
     <button class="secundario" onclick="abrirTela('menu')">Voltar</button>
 </div>
 
+<!-- CONFIGURAÇÕES -->
 <div id="config" class="tela">
     <h1>⚙️ CONFIGURAÇÕES</h1>
+
     <div class="painel">
         <p>Volume dos efeitos</p>
         <input id="volume" type="range" min="0" max="100" value="60">
+
         <p>Dificuldade</p>
         <select id="dificuldade">
             <option value="0.8">Fácil</option>
             <option value="1" selected>Normal</option>
             <option value="1.3">Difícil</option>
         </select>
+
         <p>
             <button onclick="alternarSom()" id="botaoSom">🔊 Som ligado</button>
         </p>
     </div>
+
     <button class="secundario" onclick="abrirTela('menu')">Voltar</button>
 </div>
 
+<!-- JOGO -->
 <div id="jogo">
     <div id="cenario">
+
         <div class="sol"></div>
         <div class="montanha m1"></div>
         <div class="montanha m2"></div>
@@ -476,6 +557,7 @@ input[type=range] {
                 <button class="controle" id="esquerda">◀</button>
                 <button class="controle" id="pular">⬆</button>
             </div>
+
             <div class="grupo-controles">
                 <button class="controle" id="direita">▶</button>
             </div>
@@ -493,6 +575,7 @@ input[type=range] {
             <button onclick="alternarPausa()">Continuar</button>
             <button class="secundario" onclick="voltarMenu()">Sair da partida</button>
         </div>
+
     </div>
 </div>
 
@@ -507,6 +590,8 @@ input[type=range] {
 <script>
 const $ = id => document.getElementById(id);
 
+/* DADOS SALVOS */
+
 let saldo = Number(localStorage.getItem("saldo12") || 0);
 let recorde = Number(localStorage.getItem("recorde12") || 0);
 let partidas = Number(localStorage.getItem("partidas12") || 0);
@@ -516,13 +601,25 @@ let saltosTotal = Number(localStorage.getItem("saltosTotal12") || 0);
 
 let mapa = localStorage.getItem("mapa12") || "campo";
 let skin = localStorage.getItem("skin12") || "🐐";
-let skinsCompradas = JSON.parse(localStorage.getItem("skins12") || '["🐐"]');
 
-let progresso = JSON.parse(localStorage.getItem("missoes12") || '{"moedas":0,"pedras":0,"saltos":0}');
-let concluidas = JSON.parse(localStorage.getItem("concluidas12") || "[]");
+let skinsCompradas = JSON.parse(
+    localStorage.getItem("skins12") || '["🐐"]'
+);
+
+let progresso = JSON.parse(
+    localStorage.getItem("missoes12") ||
+    '{"moedas":0,"pedras":0,"saltos":0}'
+);
+
+let concluidas = JSON.parse(
+    localStorage.getItem("concluidas12") || "[]"
+);
+
+/* VARIÁVEIS DO JOGO */
 
 let jogoAtivo = false;
 let pausado = false;
+
 let pontuacao = 0;
 let moedasPartida = 0;
 let pulosPartida = 0;
@@ -532,16 +629,22 @@ let x = 15;
 let altura = 0;
 let velocidadeY = 0;
 let noChao = true;
+
 let segurandoEsquerda = false;
 let segurandoDireita = false;
 
 let pedras = [];
 let moedas = [];
+
 let ultimoTempo = 0;
 let tempoPedra = 0;
 let tempoMoeda = 0;
-let dificuldade = 1;
 let animacao = null;
+
+let somLigado = true;
+let audioContext;
+
+/* SALVAMENTO */
 
 function salvar() {
     localStorage.setItem("saldo12", saldo);
@@ -550,19 +653,38 @@ function salvar() {
     localStorage.setItem("moedasTotal12", moedasTotal);
     localStorage.setItem("pedrasTotal12", pedrasTotal);
     localStorage.setItem("saltosTotal12", saltosTotal);
+
     localStorage.setItem("skins12", JSON.stringify(skinsCompradas));
     localStorage.setItem("skin12", skin);
+    localStorage.setItem("mapa12", mapa);
+
     localStorage.setItem("missoes12", JSON.stringify(progresso));
     localStorage.setItem("concluidas12", JSON.stringify(concluidas));
-    localStorage.setItem("mapa12", mapa);
 }
 
+/* NAVEGAÇÃO */
+
 function abrirTela(id) {
+    const destino = $(id);
+
+    if (!destino) {
+        console.error("Tela não encontrada:", id);
+        return;
+    }
+
     $("jogo").style.display = "none";
-    document.querySelectorAll(".tela").forEach(t => t.classList.remove("ativa"));
-    $(id).classList.add("ativa");
+
+    document.querySelectorAll(".tela").forEach(tela => {
+        tela.classList.remove("ativa");
+    });
+
+    destino.classList.add("ativa");
+    destino.scrollTop = 0;
+
     atualizarMenus();
 }
+
+/* ATUALIZAÇÃO DAS TELAS */
 
 function atualizarMenus() {
     $("recordeMenu").textContent = recorde;
@@ -575,34 +697,47 @@ function atualizarMenus() {
     $("statPedras").textContent = pedrasTotal;
     $("statSaltos").textContent = saltosTotal;
 
-    $("m1").textContent = Math.min(progresso.moedas,10)+"/10";
-    $("m2").textContent = Math.min(progresso.pedras,25)+"/25";
-    $("m3").textContent = Math.min(progresso.saltos,20)+"/20";
+    $("m1").textContent = Math.min(progresso.moedas,10) + "/10";
+    $("m2").textContent = Math.min(progresso.pedras,25) + "/25";
+    $("m3").textContent = Math.min(progresso.saltos,20) + "/20";
 
-    $("mapaAtual").textContent = "Mapa atual: " +
-        (mapa === "campo" ? "Campo" : mapa === "deserto" ? "Deserto" : "Neve");
-}
-
-function selecionarMapa(m) {
-    mapa = m;
-    salvar();
-
-    let cores = {
-        campo: ["#75caff","#65b84e"],
-        deserto: ["#f4b86a","#d79b43"],
-        neve: ["#b8e6ff","#e7f6ff"]
+    const nomes = {
+        campo: "Campo",
+        deserto: "Deserto",
+        neve: "Neve"
     };
 
-    $("cenario").style.background =
-        "linear-gradient("+cores[m][0]+" 0%, #d9efff 72%, "+cores[m][1]+" 72%)";
+    $("mapaAtual").textContent = "Mapa atual: " + nomes[mapa];
+}
 
+/* MAPAS */
+
+function selecionarMapa(m) {
+    if (!["campo","deserto","neve"].includes(m)) return;
+
+    mapa = m;
+
+    $("cenario").classList.remove("deserto","neve");
+
+    if (m === "deserto") {
+        $("cenario").classList.add("deserto");
+    }
+
+    if (m === "neve") {
+        $("cenario").classList.add("neve");
+    }
+
+    salvar();
     atualizarMenus();
 }
+
+/* LOJA */
 
 function comprarSkin(emoji, preco) {
     if (skinsCompradas.includes(emoji)) {
         skin = emoji;
         salvar();
+        atualizarMenus();
         alert("Personagem selecionado!");
         return;
     }
@@ -615,26 +750,32 @@ function comprarSkin(emoji, preco) {
     saldo -= preco;
     skinsCompradas.push(emoji);
     skin = emoji;
+
     salvar();
-    alert("Novo personagem desbloqueado!");
     atualizarMenus();
+
+    alert("Novo personagem desbloqueado!");
 }
+
+/* SONS */
 
 function alternarSom() {
     somLigado = !somLigado;
-    $("botaoSom").textContent = somLigado ? "🔊 Som ligado" : "🔇 Som desligado";
-}
 
-let somLigado = true;
-let audioContext;
+    $("botaoSom").textContent =
+        somLigado ? "🔊 Som ligado" : "🔇 Som desligado";
+}
 
 function som(frequencia, duracao) {
     if (!somLigado || Number($("volume").value) === 0) return;
 
     try {
-        audioContext = audioContext || new (window.AudioContext || window.webkitAudioContext)();
+        audioContext = audioContext ||
+            new (window.AudioContext || window.webkitAudioContext)();
 
-        if (audioContext.state === "suspended") audioContext.resume();
+        if (audioContext.state === "suspended") {
+            audioContext.resume();
+        }
 
         const oscilador = audioContext.createOscillator();
         const ganho = audioContext.createGain();
@@ -646,13 +787,26 @@ function som(frequencia, duracao) {
         ganho.connect(audioContext.destination);
 
         oscilador.start();
-        ganho.gain.exponentialRampToValueAtTime(.001, audioContext.currentTime + duracao);
+
+        ganho.gain.exponentialRampToValueAtTime(
+            .001,
+            audioContext.currentTime + duracao
+        );
+
         oscilador.stop(audioContext.currentTime + duracao);
-    } catch(e) {}
+
+    } catch(e) {
+        console.log("Áudio indisponível.");
+    }
 }
 
+/* INICIAR PARTIDA */
+
 function iniciarJogo() {
-    document.querySelectorAll(".tela").forEach(t => t.classList.remove("ativa"));
+    document.querySelectorAll(".tela").forEach(tela => {
+        tela.classList.remove("ativa");
+    });
+
     $("jogo").style.display = "block";
     $("jogo").classList.add("emPartida");
 
@@ -678,6 +832,7 @@ function iniciarJogo() {
     moedas = [];
 
     $("cabrita").textContent = skin;
+
     $("mensagem").style.display = "none";
     $("pausaTela").style.display = "none";
     $("botaoPausa").style.display = "block";
@@ -693,8 +848,11 @@ function iniciarJogo() {
     tempoMoeda = 0;
 
     if (animacao) cancelAnimationFrame(animacao);
+
     animacao = requestAnimationFrame(loop);
 }
+
+/* PAUSA */
 
 function alternarPausa() {
     if (!jogoAtivo) return;
@@ -714,6 +872,8 @@ function alternarPausa() {
     }
 }
 
+/* VOLTAR AO MENU */
+
 function voltarMenu() {
     jogoAtivo = false;
     pausado = false;
@@ -727,25 +887,33 @@ function voltarMenu() {
     moedas = [];
 
     $("jogo").classList.remove("emPartida");
+
     abrirTela("menu");
 }
+
+/* PULO */
 
 function pular() {
     if (!jogoAtivo || pausado || !noChao) return;
 
     velocidadeY = 680;
     noChao = false;
+
     pulosPartida++;
     saltosTotal++;
 
-    som(450, .13);
+    som(450,.13);
     salvar();
 }
 
+/* CRIAR OBSTÁCULOS */
+
 function criarPedra() {
     const el = document.createElement("div");
+
     el.className = "pedra";
     el.textContent = "🪨";
+
     $("cenario").appendChild(el);
 
     pedras.push({
@@ -757,16 +925,21 @@ function criarPedra() {
 
 function criarMoeda() {
     const el = document.createElement("div");
+
     el.className = "moeda";
     el.textContent = "🪙";
+
     $("cenario").appendChild(el);
 
     moedas.push({
         element: el,
         x: window.innerWidth + 30,
-        y: 100 + Math.random() * Math.max(80, window.innerHeight * .35)
+        y: 100 + Math.random() *
+            Math.max(80, window.innerHeight * .35)
     });
 }
+
+/* COLISÃO */
 
 function colisao(a,b) {
     return a.x < b.x + b.w &&
@@ -775,15 +948,23 @@ function colisao(a,b) {
            a.y + a.h > b.y;
 }
 
+/* LOOP PRINCIPAL */
+
 function loop(tempo) {
     if (!jogoAtivo || pausado) return;
 
-    let dt = ultimoTempo ? Math.min((tempo - ultimoTempo) / 1000, .04) : 0;
+    let dt = ultimoTempo
+        ? Math.min((tempo - ultimoTempo) / 1000, .04)
+        : 0;
+
     ultimoTempo = tempo;
 
     const largura = window.innerWidth;
     const alturaTela = window.innerHeight;
-    const velocidade = (300 + pontuacao * 3) * Number($("dificuldade").value);
+
+    const velocidade =
+        (300 + pontuacao * 3) *
+        Number($("dificuldade").value);
 
     if (segurandoEsquerda) x -= 250 * dt;
     if (segurandoDireita) x += 250 * dt;
@@ -800,7 +981,10 @@ function loop(tempo) {
     }
 
     $("cabrita").style.left = x + "%";
-    $("cabrita").style.bottom = "calc(28% + " + altura + "px)";
+
+    $("cabrita").style.bottom =
+        "calc(28% + " + altura + "px)";
+
     $("cabrita").classList.toggle("pulando", !noChao);
 
     tempoPedra += dt;
@@ -829,17 +1013,19 @@ function loop(tempo) {
 
         if (!p.passou && p.x < cabrita.x - 35) {
             p.passou = true;
+
             pontuacao++;
             pedrasPartida++;
             pedrasTotal++;
+
             som(620,.08);
         }
 
         if (colisao(cabrita,{
-            x:p.x+7,
-            y:alturaTela * .72 - 40,
-            w:35,
-            h:40
+            x: p.x + 7,
+            y: alturaTela * .72 - 40,
+            w: 35,
+            h: 40
         })) {
             terminarJogo();
         }
@@ -850,26 +1036,32 @@ function loop(tempo) {
             p.element.remove();
             return false;
         }
+
         return true;
     });
 
     moedas.forEach(m => {
         m.x -= velocidade * dt * .85;
+
         m.element.style.left = m.x + "px";
         m.element.style.top = m.y + "px";
 
         if (colisao(cabrita,{
-            x:m.x,
-            y:m.y,
-            w:30,
-            h:30
+            x: m.x,
+            y: m.y,
+            w: 30,
+            h: 30
         })) {
             m.pega = true;
+
             moedasPartida++;
             moedasTotal++;
             saldo++;
+
             som(850,.12);
+
             $("moedasJogo").textContent = moedasPartida;
+
             salvar();
         }
     });
@@ -879,13 +1071,18 @@ function loop(tempo) {
             m.element.remove();
             return false;
         }
+
         return true;
     });
 
     $("pontos").textContent = pontuacao;
 
-    if (jogoAtivo) animacao = requestAnimationFrame(loop);
+    if (jogoAtivo) {
+        animacao = requestAnimationFrame(loop);
+    }
 }
+
+/* FIM DE JOGO */
 
 function terminarJogo() {
     jogoAtivo = false;
@@ -908,16 +1105,28 @@ function terminarJogo() {
 
     salvar();
     atualizarMenus();
+
     som(130,.5);
 }
 
+/* MISSÕES */
+
 function verificarMissao(tipo, limite, recompensa) {
-    if (progresso[tipo] >= limite && !concluidas.includes(tipo)) {
+    if (
+        progresso[tipo] >= limite &&
+        !concluidas.includes(tipo)
+    ) {
         concluidas.push(tipo);
         saldo += recompensa;
-        alert("🎉 Missão concluída! Você ganhou " + recompensa + " moedas!");
+
+        alert(
+            "🎉 Missão concluída! Você ganhou " +
+            recompensa + " moedas!"
+        );
     }
 }
+
+/* CONTROLES */
 
 function pressionar(id, funcao) {
     const botao = $(id);
@@ -944,20 +1153,42 @@ $("pular").addEventListener("pointerdown", e => {
     pular();
 });
 
+/* TECLADO */
+
 document.addEventListener("keydown", e => {
-    if (e.key === "ArrowLeft" || e.key === "a") segurandoEsquerda = true;
-    if (e.key === "ArrowRight" || e.key === "d") segurandoDireita = true;
-    if (e.key === " " || e.key === "ArrowUp") pular();
-    if (e.key === "Escape") alternarPausa();
+    if (e.key === "ArrowLeft" || e.key === "a") {
+        segurandoEsquerda = true;
+    }
+
+    if (e.key === "ArrowRight" || e.key === "d") {
+        segurandoDireita = true;
+    }
+
+    if (e.key === " " || e.key === "ArrowUp") {
+        pular();
+    }
+
+    if (e.key === "Escape") {
+        alternarPausa();
+    }
 });
 
 document.addEventListener("keyup", e => {
-    if (e.key === "ArrowLeft" || e.key === "a") segurandoEsquerda = false;
-    if (e.key === "ArrowRight" || e.key === "d") segurandoDireita = false;
+    if (e.key === "ArrowLeft" || e.key === "a") {
+        segurandoEsquerda = false;
+    }
+
+    if (e.key === "ArrowRight" || e.key === "d") {
+        segurandoDireita = false;
+    }
 });
 
+/* PAUSAR QUANDO SAIR DA ABA */
+
 document.addEventListener("visibilitychange", () => {
-    if (document.hidden && jogoAtivo && !pausado) alternarPausa();
+    if (document.hidden && jogoAtivo && !pausado) {
+        alternarPausa();
+    }
 });
 
 window.addEventListener("blur", () => {
@@ -965,9 +1196,11 @@ window.addEventListener("blur", () => {
     segurandoDireita = false;
 });
 
+/* INICIALIZAÇÃO */
+
 atualizarMenus();
 selecionarMapa(mapa);
-</script>
 
+</script>
 </body>
 </html>
