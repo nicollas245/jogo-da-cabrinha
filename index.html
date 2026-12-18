@@ -64,7 +64,7 @@
             position: absolute;
             bottom: 55px;
             left: 30px;
-            transform: scaleX(1);
+            transform: scaleX(-1);
         }
 
         .obstaculo {
@@ -180,12 +180,12 @@
 
             atualizarPontuacao();
 
-            cabrinha.style.transform = "scaleX(1)";
+            cabrinha.style.transform = "scaleX(-1)";
 
             pedras = [];
 
             obstaculos.forEach((pedra, indice) => {
-                let posicaoInicial = cenario.clientWidth + 100 + indice * 220;
+                let posicaoInicial = cenario.clientWidth + 100 + indice * 400;
 
                 pedras.push({
                     elemento: pedra,
@@ -249,12 +249,12 @@
                 // Movimento da cabrinha
                 if (indoDireita) {
                     posicao += 4 * delta;
-                    cabrinha.style.transform = "scaleX(1)";
+                    cabrinha.style.transform = "scaleX(-1)";
                 }
 
                 if (indoEsquerda) {
                     posicao -= 4 * delta;
-                    cabrinha.style.transform = "scaleX(-1)";
+                    cabrinha.style.transform = "scaleX(1)";
                 }
 
                 let limite = cenario.clientWidth - 55;
@@ -281,18 +281,16 @@
 
                     pedra.x -= velocidadePedra * delta;
 
-                    // Pedra ultrapassada
                     if (pedra.x < -45) {
                         let maiorPosicao = Math.max(
                             ...pedras.map(p => p.x)
                         );
 
-                        pedra.x = maiorPosicao + 220;
+                        pedra.x = maiorPosicao + 400;
 
                         pontos++;
                         atualizarPontuacao();
 
-                        // Aumenta a velocidade a cada 5 pontos
                         velocidadePedra = 3 + Math.floor(pontos / 5);
                     }
 
