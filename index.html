@@ -9,36 +9,50 @@
             background-color: lightblue;
             text-align: center;
             font-family: Arial;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            min-height: 100vh;
             margin: 0;
-            gap: 15px;
         }
 
         h1 {
             color: darkgreen;
-            font-size: 58px;
-        }
-
-        p {
-            font-size: 30px;
+            font-size: 48px;
         }
 
         button {
-            font-size: 28px;
-            padding: 22px 45px;
+            font-size: 24px;
+            padding: 18px 35px;
             background-color: darkgreen;
             color: white;
             border: none;
-            border-radius: 16px;
-            cursor: pointer;
+            border-radius: 12px;
         }
 
         #jogo {
             display: none;
+        }
+
+        #cenario {
+            width: 90%;
+            height: 300px;
+            margin: 20px auto;
+            background-color: skyblue;
+            border: 4px solid darkgreen;
+            position: relative;
+            overflow: hidden;
+        }
+
+        #chao {
+            width: 100%;
+            height: 55px;
+            background-color: forestgreen;
+            position: absolute;
+            bottom: 0;
+        }
+
+        #cabrinha {
+            font-size: 55px;
+            position: absolute;
+            bottom: 45px;
+            left: 30px;
         }
     </style>
 </head>
@@ -53,13 +67,18 @@
 
     <div id="jogo">
         <h1>A aventura começou!</h1>
-        <p>🐐 Prepare-se, cabrinha!</p>
+
+        <div id="cenario">
+            <div id="cabrinha">🐐</div>
+            <div id="chao"></div>
+        </div>
+
+        <p>Prepare-se para explorar!</p>
     </div>
 
     <script>
         function comecarJogo() {
             document.getElementById("inicio").style.display = "none";
-
             document.getElementById("jogo").style.display = "block";
         }
     </script>
