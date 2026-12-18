@@ -329,10 +329,18 @@ button:disabled {
     font-size: 17px;
 }
 
+/* BOTÃO DE PAUSA FIXO NA TELA */
 #botaoPausa {
+    display: none;
+    position: fixed;
+    top: 8px;
+    right: 8px;
+    z-index: 20;
     background: #d18b19;
-    font-size: 16px;
-    padding: 9px 15px;
+    font-size: 15px;
+    padding: 9px 13px;
+    margin: 0;
+    box-shadow: 0 2px 7px rgba(0,0,0,0.3);
 }
 
 #pausaTela {
@@ -363,7 +371,7 @@ button:disabled {
     display: none;
     position: fixed;
     inset: 0;
-    z-index: 10;
+    z-index: 30;
     background: #174b28;
     color: white;
     align-items: center;
@@ -575,7 +583,6 @@ let volumeMusica = Number(localStorage.getItem("volumeMusicaCabrinha") ?? 35);
 let somAtivo = localStorage.getItem("somCabrinha") !== "false";
 let dificuldade = localStorage.getItem("dificuldadeCabrinha") || "normal";
 
-// Música
 let musicaTocando = false;
 let temporizadorMusica = null;
 let passoMusica = 0;
@@ -649,10 +656,7 @@ function salvarConfiguracoes() {
 
 function alterarVolume(valor) {
     volumeSom = Number(valor);
-
-    document.getElementById("valorVolume").textContent =
-        volumeSom + "%";
-
+    document.getElementById("valorVolume").textContent = volumeSom + "%";
     salvarConfiguracoes();
 }
 
@@ -1089,35 +1093,18 @@ function passoDaMusica() {
     let indice = passoMusica % melodia8Bit.length;
     let duracao = 0.19;
 
-    tocarNotaMusical(
-        melodia8Bit[indice],
-        duracao,
-        "square",
-        0.055
-    );
+    tocarNotaMusical(melodia8Bit[indice], duracao, "square", 0.055);
 
     if (passoMusica % 2 === 0) {
         let indiceBaixo = Math.floor(passoMusica / 2) % baixo8Bit.length;
-
-        tocarNotaMusical(
-            baixo8Bit[indiceBaixo],
-            duracao * 2,
-            "triangle",
-            0.09
-        );
+        tocarNotaMusical(baixo8Bit[indiceBaixo], duracao * 2, "triangle", 0.09);
     }
 
     if (passoMusica % 4 === 0) {
-        tocarNotaMusical(
-            110,
-            0.07,
-            "square",
-            0.025
-        );
+        tocarNotaMusical(110, 0.07, "square", 0.025);
     }
 
     passoMusica++;
-
     temporizadorMusica = setTimeout(passoDaMusica, 190);
 }
 
@@ -1131,7 +1118,6 @@ function iniciarMusica() {
 
     musicaTocando = true;
     passoMusica = 0;
-
     passoDaMusica();
 }
 
@@ -1231,7 +1217,6 @@ function jogarNovamente() {
     document.getElementById("voltarMenu").style.display = "none";
 
     cabrinha.classList.remove("andando", "pulando");
-
     cabrinha.querySelector("span").textContent = personagemAtual().emoji;
 
     atualizarPontuacao();
@@ -1395,7 +1380,6 @@ function verificarMoedas() {
             atualizarMenu();
 
             registrarProgresso("moedas");
-
             tocarSom("moeda");
         }
     });
@@ -1430,9 +1414,7 @@ function atualizar(tempo) {
         if (posicao > limite) posicao = limite;
 
         if (indoDireita || indoEsquerda) {
-            if (noChao) {
-                cabrinha.classList.add("andando");
-            }
+            if (noChao) cabrinha.classList.add("andando");
         } else {
             cabrinha.classList.remove("andando");
         }
@@ -1474,7 +1456,6 @@ function atualizar(tempo) {
             }
 
             pedra.elemento.style.left = pedra.x + "px";
-
             verificarColisao(pedra.elemento);
         });
 
