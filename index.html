@@ -36,8 +36,8 @@
             display: none;
         }
 
-        #pontuacao {
-            font-size: 24px;
+        #pontuacao, #recorde {
+            font-size: 23px;
             font-weight: bold;
         }
 
@@ -76,13 +76,17 @@
 
         #controles {
             display: flex;
-            justify-content: center;
-            gap: 15px;
+            justify-content: space-between;
+            align-items: center;
+            width: 90%;
+            margin: 15px auto;
         }
 
         #controles button {
             font-size: 28px;
-            min-width: 65px;
+            width: 65px;
+            height: 65px;
+            padding: 5px;
         }
 
         #mensagem {
@@ -110,6 +114,7 @@
         <h1>A aventura começou!</h1>
 
         <p id="pontuacao">Pontos: 0</p>
+        <p id="recorde">Recorde: 0</p>
 
         <div id="cenario">
             <div id="cabrinha">🐐</div>
@@ -147,13 +152,17 @@
         let pontos = 0;
         let velocidadePedra = 3;
 
+        let recorde = Number(localStorage.getItem("recordeCabrinha")) || 0;
+
         let pedras = [];
         let ultimoTempo = 0;
 
         const cabrinha = document.getElementById("cabrinha");
         const cenario = document.getElementById("cenario");
-
         const obstaculos = document.querySelectorAll(".obstaculo");
+
+        document.getElementById("recorde").textContent =
+            "Recorde: " + recorde;
 
         function comecarJogo() {
             document.getElementById("inicio").style.display = "none";
@@ -201,6 +210,15 @@
         function atualizarPontuacao() {
             document.getElementById("pontuacao").textContent =
                 "Pontos: " + pontos;
+
+            if (pontos > recorde) {
+                recorde = pontos;
+
+                localStorage.setItem("recordeCabrinha", recorde);
+
+                document.getElementById("recorde").textContent =
+                    "Recorde: " + recorde;
+            }
         }
 
         function atualizarCabrinha() {
