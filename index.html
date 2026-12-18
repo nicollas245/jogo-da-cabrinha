@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Jogo da Cabrinha 5.0.1</title>
+<title>Jogo da Cabrinha 5.2</title>
 
 <style>
 * { box-sizing: border-box; }
@@ -70,7 +70,7 @@ button {
     padding: 11px 17px;
     font-size: 17px;
     font-weight: bold;
-    touch-action: manipulation;
+    touch-action: none;
     user-select: none;
     -webkit-user-select: none;
     margin: 4px;
@@ -90,9 +90,7 @@ button:disabled {
     gap: 5px;
 }
 
-.botoesMenu button {
-    min-width: 42%;
-}
+.botoesMenu button { min-width: 42%; }
 
 .destaque {
     background: #d9f5d7;
@@ -134,6 +132,24 @@ button:disabled {
 #recordeInicio {
     font-weight: bold;
     font-size: 17px;
+}
+
+.configItem {
+    background: #e8f8e8;
+    border-radius: 12px;
+    padding: 10px;
+    margin: 8px 0;
+}
+
+.configItem label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+.configItem input {
+    width: 90%;
+    accent-color: #176b32;
 }
 
 #jogo {
@@ -279,12 +295,24 @@ button:disabled {
     margin: 5px auto;
 }
 
+#ladoEsquerdo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
 #controles button {
-    width: 60px;
-    height: 54px;
+    width: 65px;
+    height: 58px;
     padding: 3px;
-    font-size: 25px;
+    font-size: 27px;
     touch-action: none;
+    margin: 0;
+}
+
+#pulo {
+    background: #237d43;
+    border: 2px solid #ffffff;
 }
 
 #mensagem {
@@ -350,6 +378,7 @@ button:disabled {
             <button onclick="abrirTela('personagens')">🐐 Personagens</button>
             <button onclick="abrirTela('loja')">🎨 Loja</button>
             <button onclick="abrirTela('missoes')">🎯 Missões</button>
+            <button onclick="abrirTela('configuracoes')">⚙️ Configurações</button>
         </div>
     </div>
 
@@ -372,6 +401,40 @@ button:disabled {
         <h2>🎯 Quadro de missões</h2>
         <p>Complete objetivos e ganhe moedas!</p>
         <div id="listaMissoes"></div>
+        <button onclick="abrirTela('menu')">VOLTAR</button>
+    </div>
+
+    <div class="painel telaInterna" id="telaConfiguracoes">
+        <h2>⚙️ Configurações</h2>
+
+        <div class="configItem">
+            <label>🔊 Volume dos efeitos: <span id="valorVolume">50%</span></label>
+            <input id="volume" type="range" min="0" max="100" value="50"
+                   oninput="alterarVolume(this.value)">
+        </div>
+
+        <div class="configItem">
+            <label>🎵 Volume da música: <span id="valorVolumeMusica">35%</span></label>
+            <input id="volumeMusica" type="range" min="0" max="100" value="35"
+                   oninput="alterarVolumeMusica(this.value)">
+        </div>
+
+        <div class="configItem">
+            <p id="estadoSom">Som ativado</p>
+            <button id="botaoSom" onclick="alternarSom()">🔇 Silenciar</button>
+        </div>
+
+        <div class="configItem">
+            <label for="dificuldade">🎮 Dificuldade</label>
+            <select id="dificuldade" onchange="alterarDificuldade(this.value)"
+                    style="padding:10px;border-radius:10px;font-size:16px;">
+                <option value="facil">Fácil</option>
+                <option value="normal">Normal</option>
+                <option value="dificil">Difícil</option>
+            </select>
+            <p id="descricaoDificuldade">Velocidade equilibrada.</p>
+        </div>
+
         <button onclick="abrirTela('menu')">VOLTAR</button>
     </div>
 
@@ -422,9 +485,14 @@ button:disabled {
     </button>
 
     <div id="controles">
-        <button id="esquerda">⬅️</button>
-        <button id="pulo">⬆️</button>
+
+        <div id="ladoEsquerdo">
+            <button id="esquerda">⬅️</button>
+            <button id="pulo">⬆️</button>
+        </div>
+
         <button id="direita">➡️</button>
+
     </div>
 
 </div>
@@ -453,13 +521,24 @@ let pontos = 0;
 let totalMoedas = 0;
 let velocidadePedra = 3;
 
-let recorde = Number(localStorage.getItem("recordeCabrinha")) || 0;
-let saldoMoedas = Number(localStorage.getItem("saldoCabrinha")) || 0;
-
 let pedras = [];
 let moedasDoJogo = [];
 let ultimoTempo = 0;
+
 let audio;
+
+let volumeSom = Number(localStorage.getItem("volumeCabrinha")) || 50;
+let volumeMusica = Number(localStorage.getItem("volumeMusicaCabrinha") ?? 35);
+let somAtivo = localStorage.getItem("somCabrinha") !== "false";
+let dificuldade = localStorage.getItem("dificuldadeCabrinha") || "normal";
+
+// Música
+let musicaTocando = false;
+let temporizadorMusica = null;
+let passoMusica = 0;
+
+let recorde = Number(localStorage.getItem("recordeCabrinha")) || 0;
+let saldoMoedas = Number(localStorage.getItem("saldoCabrinha")) || 0;
 
 const personagens = [
     { id: "cabra", nome: "Cabrinha", emoji: "🐐", preco: 0 },
@@ -514,6 +593,100 @@ const cenario = document.getElementById("cenario");
 const obstaculos = document.querySelectorAll(".obstaculo");
 const moedasElementos = document.querySelectorAll(".moeda");
 
+// =====================================
+// CONFIGURAÇÕES
+// =====================================
+
+function salvarConfiguracoes() {
+    localStorage.setItem("volumeCabrinha", volumeSom);
+    localStorage.setItem("volumeMusicaCabrinha", volumeMusica);
+    localStorage.setItem("somCabrinha", somAtivo);
+    localStorage.setItem("dificuldadeCabrinha", dificuldade);
+}
+
+function alterarVolume(valor) {
+    volumeSom = Number(valor);
+
+    document.getElementById("valorVolume").textContent =
+        volumeSom + "%";
+
+    salvarConfiguracoes();
+}
+
+function alterarVolumeMusica(valor) {
+    volumeMusica = Number(valor);
+
+    document.getElementById("valorVolumeMusica").textContent =
+        volumeMusica + "%";
+
+    salvarConfiguracoes();
+}
+
+function alternarSom() {
+    somAtivo = !somAtivo;
+
+    atualizarConfiguracoes();
+    salvarConfiguracoes();
+
+    if (somAtivo) {
+        iniciarAudio();
+
+        if (jogoAtivo) iniciarMusica();
+
+        tocarSom("moeda");
+    } else {
+        pararMusica();
+    }
+}
+
+function alterarDificuldade(valor) {
+    dificuldade = valor;
+    salvarConfiguracoes();
+    atualizarConfiguracoes();
+}
+
+function atualizarConfiguracoes() {
+    document.getElementById("volume").value = volumeSom;
+    document.getElementById("valorVolume").textContent = volumeSom + "%";
+
+    document.getElementById("volumeMusica").value = volumeMusica;
+    document.getElementById("valorVolumeMusica").textContent =
+        volumeMusica + "%";
+
+    document.getElementById("estadoSom").textContent =
+        somAtivo ? "Som ativado" : "Som desativado";
+
+    document.getElementById("botaoSom").textContent =
+        somAtivo ? "🔇 Silenciar" : "🔊 Ativar som";
+
+    document.getElementById("dificuldade").value = dificuldade;
+
+    let descricoes = {
+        facil: "Pedras mais lentas e partida mais tranquila.",
+        normal: "Velocidade equilibrada.",
+        dificil: "Pedras rápidas e desafio maior!"
+    };
+
+    document.getElementById("descricaoDificuldade").textContent =
+        descricoes[dificuldade] || descricoes.normal;
+}
+
+function velocidadeInicial() {
+    if (dificuldade === "facil") return 2.5;
+    if (dificuldade === "dificil") return 4.2;
+    return 3;
+}
+
+function aumentoVelocidade() {
+    if (dificuldade === "facil") return 0.5;
+    if (dificuldade === "dificil") return 1.2;
+    return 1;
+}
+
+// =====================================
+// SALVAMENTO
+// =====================================
+
 function salvarDados() {
     localStorage.setItem("saldoCabrinha", saldoMoedas);
     localStorage.setItem("skinsCabrinha", JSON.stringify(skinsDesbloqueadas));
@@ -554,6 +727,11 @@ function abrirTela(tela) {
     if (tela === "missoes") {
         document.getElementById("telaMissoes").style.display = "block";
         atualizarMissoes();
+    }
+
+    if (tela === "configuracoes") {
+        document.getElementById("telaConfiguracoes").style.display = "block";
+        atualizarConfiguracoes();
     }
 
     atualizarMenu();
@@ -696,6 +874,10 @@ function registrarProgresso(tipo, quantidade = 1) {
     atualizarMoedas();
 }
 
+// =====================================
+// ATUALIZAR MISSÕES
+// =====================================
+
 function atualizarMissoes() {
     let lista = document.getElementById("listaMissoes");
     lista.innerHTML = "";
@@ -721,7 +903,7 @@ function atualizarMissoes() {
 }
 
 // =====================================
-// ATUALIZAÇÃO DOS MENUS
+// MENU E PLACAR
 // =====================================
 
 function atualizarMenu() {
@@ -742,8 +924,24 @@ function atualizarRecordes() {
         "🏆 Recorde: " + recorde;
 }
 
+function atualizarPontuacao() {
+    document.getElementById("pontuacao").textContent =
+        "Pontos: " + pontos;
+
+    if (pontos > recorde) {
+        recorde = pontos;
+        localStorage.setItem("recordeCabrinha", recorde);
+        atualizarRecordes();
+    }
+}
+
+function atualizarMoedas() {
+    document.getElementById("moedas").textContent =
+        "🪙 Moedas: " + saldoMoedas;
+}
+
 // =====================================
-// SONS
+// SISTEMA DE ÁUDIO
 // =====================================
 
 function iniciarAudio() {
@@ -756,8 +954,9 @@ function iniciarAudio() {
     }
 }
 
+// Efeitos sonoros do jogo
 function tocarSom(tipo) {
-    if (!audio) return;
+    if (!audio || !somAtivo || volumeSom === 0) return;
 
     let frequencias = {
         pulo: [450],
@@ -771,27 +970,134 @@ function tocarSom(tipo) {
 
     notas.forEach((frequencia, indice) => {
         let oscilador = audio.createOscillator();
-        let volume = audio.createGain();
+        let ganho = audio.createGain();
+
+        let volumeFinal = (volumeSom / 100) * 0.12;
+        let inicio = audio.currentTime + indice * 0.12;
 
         oscilador.type = "sine";
         oscilador.frequency.value = frequencia;
 
-        volume.gain.setValueAtTime(
-            0.12,
-            audio.currentTime + indice * 0.12
-        );
+        ganho.gain.setValueAtTime(volumeFinal, inicio);
+        ganho.gain.exponentialRampToValueAtTime(0.001, inicio + 0.15);
 
-        volume.gain.exponentialRampToValueAtTime(
-            0.001,
-            audio.currentTime + indice * 0.12 + 0.15
-        );
+        oscilador.connect(ganho);
+        ganho.connect(audio.destination);
 
-        oscilador.connect(volume);
-        volume.connect(audio.destination);
-
-        oscilador.start(audio.currentTime + indice * 0.12);
-        oscilador.stop(audio.currentTime + indice * 0.12 + 0.16);
+        oscilador.start(inicio);
+        oscilador.stop(inicio + 0.16);
     });
+}
+
+// =====================================
+// MÚSICA 8-BIT ORIGINAL
+// =====================================
+
+// Notas da melodia, criadas para o Jogo da Cabrinha.
+const melodia8Bit = [
+    523, 659, 784, 659,
+    587, 698, 880, 698,
+    523, 659, 784, 1046,
+    880, 784, 659, 587,
+    523, 659, 784, 659,
+    587, 698, 880, 1046,
+    988, 880, 784, 698,
+    659, 587, 523, 587
+];
+
+const baixo8Bit = [
+    131, 131, 196, 196,
+    147, 147, 220, 220,
+    131, 131, 196, 196,
+    165, 165, 196, 196
+];
+
+function tocarNotaMusical(frequencia, duracao, tipo, volumeBase) {
+    if (!audio || !somAtivo || volumeMusica === 0) return;
+
+    let oscilador = audio.createOscillator();
+    let ganho = audio.createGain();
+
+    let volumeFinal = volumeBase * (volumeMusica / 100);
+    let agora = audio.currentTime;
+
+    oscilador.type = tipo;
+    oscilador.frequency.setValueAtTime(frequencia, agora);
+
+    ganho.gain.setValueAtTime(0.001, agora);
+    ganho.gain.linearRampToValueAtTime(volumeFinal, agora + 0.015);
+    ganho.gain.setValueAtTime(volumeFinal, agora + duracao * 0.65);
+    ganho.gain.exponentialRampToValueAtTime(0.001, agora + duracao);
+
+    oscilador.connect(ganho);
+    ganho.connect(audio.destination);
+
+    oscilador.start(agora);
+    oscilador.stop(agora + duracao);
+}
+
+function passoDaMusica() {
+    if (!musicaTocando || !jogoAtivo || !somAtivo) return;
+
+    let indice = passoMusica % melodia8Bit.length;
+    let duracao = 0.19;
+
+    // Melodia principal
+    tocarNotaMusical(
+        melodia8Bit[indice],
+        duracao,
+        "square",
+        0.055
+    );
+
+    // Baixo acompanhando a melodia
+    if (passoMusica % 2 === 0) {
+        let indiceBaixo = Math.floor(passoMusica / 2) % baixo8Bit.length;
+
+        tocarNotaMusical(
+            baixo8Bit[indiceBaixo],
+            duracao * 2,
+            "triangle",
+            0.09
+        );
+    }
+
+    // Pequena batida eletrônica em alguns tempos
+    if (passoMusica % 4 === 0) {
+        tocarNotaMusical(
+            110,
+            0.07,
+            "square",
+            0.025
+        );
+    }
+
+    passoMusica++;
+
+    temporizadorMusica = setTimeout(passoDaMusica, 190);
+}
+
+function iniciarMusica() {
+    if (!audio || !somAtivo || !jogoAtivo || volumeMusica === 0) return;
+    if (musicaTocando) return;
+
+    if (audio.state === "suspended") {
+        audio.resume();
+    }
+
+    musicaTocando = true;
+    passoMusica = 0;
+
+    passoDaMusica();
+}
+
+function pararMusica() {
+    musicaTocando = false;
+
+    if (temporizadorMusica !== null) {
+        clearTimeout(temporizadorMusica);
+        temporizadorMusica = null;
+    }
 }
 
 // =====================================
@@ -824,6 +1130,9 @@ function comecarJogo() {
 // =====================================
 
 function jogarNovamente() {
+    iniciarAudio();
+    pararMusica();
+
     posicao = 30;
     altura = 42;
     velocidadePulo = 0;
@@ -831,7 +1140,7 @@ function jogarNovamente() {
 
     pontos = 0;
     totalMoedas = 0;
-    velocidadePedra = 3;
+    velocidadePedra = velocidadeInicial();
 
     indoEsquerda = false;
     indoDireita = false;
@@ -880,6 +1189,8 @@ function jogarNovamente() {
     });
 
     atualizarCabrinha();
+
+    iniciarMusica();
 }
 
 // =====================================
@@ -888,6 +1199,7 @@ function jogarNovamente() {
 
 function voltarAoMenu() {
     jogoAtivo = false;
+    pararMusica();
 
     indoDireita = false;
     indoEsquerda = false;
@@ -907,26 +1219,6 @@ function voltarAoMenu() {
     }
 
     abrirTela("menu");
-}
-
-// =====================================
-// PLACAR
-// =====================================
-
-function atualizarPontuacao() {
-    document.getElementById("pontuacao").textContent =
-        "Pontos: " + pontos;
-
-    if (pontos > recorde) {
-        recorde = pontos;
-        localStorage.setItem("recordeCabrinha", recorde);
-        atualizarRecordes();
-    }
-}
-
-function atualizarMoedas() {
-    document.getElementById("moedas").textContent =
-        "🪙 Moedas: " + saldoMoedas;
 }
 
 // =====================================
@@ -966,6 +1258,7 @@ function verificarColisao(pedra) {
         cabra.top < rocha.bottom
     ) {
         jogoAtivo = false;
+        pararMusica();
 
         indoDireita = false;
         indoEsquerda = false;
@@ -1084,7 +1377,9 @@ function atualizar(tempo) {
                 registrarProgresso("pontos");
                 tocarSom("ponto");
 
-                velocidadePedra = 3 + Math.floor(pontos / 5);
+                velocidadePedra =
+                    velocidadeInicial() +
+                    Math.floor(pontos / 5) * aumentoVelocidade();
             }
 
             pedra.elemento.style.left = pedra.x + "px";
@@ -1154,6 +1449,7 @@ configurarBotao("pulo", pular, () => {});
 atualizarMenu();
 atualizarRecordes();
 atualizarMoedas();
+atualizarConfiguracoes();
 
 abrirTela("menu");
 
