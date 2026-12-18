@@ -2,6 +2,8 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Jogo da Cabrinha</title>
 
     <style>
@@ -10,6 +12,7 @@
             text-align: center;
             font-family: Arial;
             margin: 0;
+            touch-action: manipulation;
         }
 
         h1 {
@@ -25,6 +28,9 @@
             border: none;
             border-radius: 12px;
             cursor: pointer;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
         }
 
         #jogo {
@@ -86,9 +92,9 @@
         </div>
 
         <div id="controles">
-            <button onclick="mover(-1)">⬅️</button>
-            <button onclick="pular()">⬆️</button>
-            <button onclick="mover(1)">➡️</button>
+            <button id="esquerda">⬅️</button>
+            <button id="pulo">⬆️</button>
+            <button id="direita">➡️</button>
         </div>
     </div>
 
@@ -97,6 +103,9 @@
         let altura = 55;
         let velocidadePulo = 0;
         let noChao = true;
+
+        let indoEsquerda = false;
+        let indoDireita = false;
 
         function comecarJogo() {
             document.getElementById("inicio").style.display = "none";
@@ -110,24 +119,6 @@
             cabrinha.style.bottom = altura + "px";
         }
 
-        function mover(direcao) {
-            let cenario = document.getElementById("cenario");
-
-            posicao += direcao * 20;
-
-            let limite = cenario.clientWidth - 55;
-
-            if (posicao < 0) {
-                posicao = 0;
-            }
-
-            if (posicao > limite) {
-                posicao = limite;
-            }
-
-            atualizarCabrinha();
-        }
-
         function pular() {
             if (noChao) {
                 velocidadePulo = 15;
@@ -136,6 +127,20 @@
         }
 
         function gravidade() {
+            let cenario = document.getElementById("cenario");
+            let limite = cenario.clientWidth - 55;
+
+            if (indoDireita) {
+                posicao += 4;
+            }
+
+            if (indoEsquerda) {
+                posicao -= 4;
+            }
+
+            if (posicao < 0) posicao = 0;
+            if (posicao > limite) posicao = limite;
+
             if (!noChao) {
                 altura += velocidadePulo;
                 velocidadePulo -= 0.8;
@@ -145,10 +150,36 @@
                     velocidadePulo = 0;
                     noChao = true;
                 }
-
-                atualizarCabrinha();
             }
+
+            atualizarCabrinha();
         }
+
+        function configurarBotao(id, aoSegurar, aoSoltar) {
+            let botao = document.getElementById(id);
+
+            botao.addEventListener("pointerdown", function(event) {
+                event.preventDefault();
+                botao.setPointerCapture(event.pointerId);
+                aoSegurar();
+            });
+
+            botao.addEventListener("pointerup", aoSoltar);
+            botao.addEventListener("pointercancel", aoSoltar);
+            botao.addEventListener("lostpointercapture", aoSoltar);
+        }
+
+        configurarBotao("esquerda",
+            () => indoEsquerda = true,
+            () => indoEsquerda = false
+        );
+
+        configurarBotao("direita",
+            () => indoDireita = true,
+            () => indoDireita = false
+        );
+
+        configurarBotao("pulo", pular, () => {});
 
         setInterval(gravidade, 30);
     </script>
