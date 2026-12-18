@@ -1,358 +1,426 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Jogo da Cabrinha</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jogo da Cabrinha</title>
 
-    <style>
-        body {
-            background-color: lightblue;
-            text-align: center;
-            font-family: Arial;
-            margin: 0;
-            touch-action: manipulation;
-        }
+<style>
+* {
+    box-sizing: border-box;
+}
 
-        h1 {
-            color: darkgreen;
-            font-size: 42px;
-        }
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    background: linear-gradient(#8ee5ff, #d8f8ff);
+    color: #174b28;
+    touch-action: manipulation;
+}
 
-        button {
-            font-size: 22px;
-            padding: 15px 25px;
-            background-color: darkgreen;
-            color: white;
-            border: none;
-            border-radius: 12px;
-            cursor: pointer;
-            touch-action: none;
-            user-select: none;
-            -webkit-user-select: none;
-        }
+h1 {
+    font-size: 38px;
+    margin: 15px 0;
+}
 
-        #jogo {
-            display: none;
-        }
+#inicio {
+    padding: 25px 12px;
+}
 
-        #pontuacao, #recorde {
-            font-size: 23px;
-            font-weight: bold;
-        }
+#inicio h1 {
+    font-size: 44px;
+    text-shadow: 2px 2px white;
+}
 
-        #cenario {
-            width: 90%;
-            height: 300px;
-            margin: 20px auto;
-            background-color: skyblue;
-            border: 4px solid darkgreen;
-            position: relative;
-            overflow: hidden;
-        }
+.logo {
+    font-size: 85px;
+    margin: 15px;
+}
 
-        #chao {
-            width: 100%;
-            height: 55px;
-            background-color: forestgreen;
-            position: absolute;
-            bottom: 0;
-        }
+.painel {
+    background: rgba(255,255,255,0.85);
+    border: 3px solid #267b3c;
+    border-radius: 18px;
+    padding: 18px;
+    width: 90%;
+    max-width: 420px;
+    margin: 18px auto;
+}
 
-        #cabrinha {
-            font-size: 45px;
-            position: absolute;
-            bottom: 55px;
-            left: 30px;
-            transform: scaleX(-1);
-        }
+button {
+    background: #176b32;
+    color: white;
+    border: none;
+    border-radius: 14px;
+    padding: 15px 25px;
+    font-size: 21px;
+    font-weight: bold;
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
 
-        .obstaculo {
-            font-size: 35px;
-            position: absolute;
-            bottom: 55px;
-            left: 0;
-        }
+button:active {
+    background: #0d4921;
+}
 
-        #controles {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            width: 90%;
-            margin: 15px auto;
-        }
+#jogo {
+    display: none;
+    padding-top: 5px;
+}
 
-        #controles button {
-            font-size: 28px;
-            width: 65px;
-            height: 65px;
-            padding: 5px;
-        }
+#jogo h1 {
+    font-size: 30px;
+}
 
-        #mensagem {
-            font-size: 22px;
-            font-weight: bold;
-            color: darkred;
-        }
+#pontuacao, #recordeJogo {
+    font-size: 21px;
+    font-weight: bold;
+    margin: 7px;
+}
 
-        #reiniciar {
-            display: none;
-            margin: 15px auto;
-        }
-    </style>
+#cenario {
+    width: 90%;
+    height: 300px;
+    margin: 15px auto;
+    background: linear-gradient(#70d9ff, #d5f6ff);
+    border: 4px solid #176b32;
+    border-radius: 12px;
+    position: relative;
+    overflow: hidden;
+}
+
+#chao {
+    width: 100%;
+    height: 55px;
+    background: #238b37;
+    position: absolute;
+    bottom: 0;
+}
+
+#cabrinha {
+    font-size: 45px;
+    position: absolute;
+    bottom: 55px;
+    left: 30px;
+    transform: scaleX(-1);
+}
+
+.obstaculo {
+    font-size: 35px;
+    position: absolute;
+    bottom: 55px;
+    left: 0;
+}
+
+#controles {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 90%;
+    margin: 15px auto;
+}
+
+#controles button {
+    width: 65px;
+    height: 65px;
+    padding: 5px;
+    font-size: 28px;
+}
+
+#mensagem {
+    font-size: 21px;
+    font-weight: bold;
+    color: #a40000;
+    padding: 0 10px;
+}
+
+#reiniciar {
+    display: none;
+    margin: 15px auto;
+}
+
+#recordeInicio {
+    font-weight: bold;
+    font-size: 20px;
+}
+
+.instrucao {
+    margin: 10px;
+    font-size: 17px;
+}
+</style>
 </head>
 
 <body>
 
-    <div id="inicio">
-        <h1>Jogo da Cabrinha</h1>
-        <p>Prepare-se para a aventura!</p>
+<div id="inicio">
+    <h1>JOGO DA CABRINHA</h1>
+
+    <div class="logo">🐐</div>
+
+    <div class="painel">
+        <h2>Prepare-se para a aventura!</h2>
+
+        <p class="instrucao">⬅️ Segure para andar para a esquerda</p>
+        <p class="instrucao">➡️ Segure para andar para a direita</p>
+        <p class="instrucao">⬆️ Aperte para pular as pedras</p>
+
+        <p id="recordeInicio">🏆 Recorde: 0</p>
+
         <button onclick="comecarJogo()">COMEÇAR JOGO</button>
     </div>
+</div>
 
-    <div id="jogo">
-        <h1>A aventura começou!</h1>
+<div id="jogo">
 
-        <p id="pontuacao">Pontos: 0</p>
-        <p id="recorde">Recorde: 0</p>
+    <h1>🐐 A aventura começou!</h1>
 
-        <div id="cenario">
-            <div id="cabrinha">🐐</div>
+    <p id="pontuacao">Pontos: 0</p>
+    <p id="recordeJogo">🏆 Recorde: 0</p>
 
-            <div class="obstaculo">🪨</div>
-            <div class="obstaculo">🪨</div>
-            <div class="obstaculo">🪨</div>
+    <div id="cenario">
+        <div id="cabrinha">🐐</div>
 
-            <div id="chao"></div>
-        </div>
+        <div class="obstaculo">🪨</div>
+        <div class="obstaculo">🪨</div>
+        <div class="obstaculo">🪨</div>
 
-        <p id="mensagem"></p>
-
-        <button id="reiniciar" onclick="jogarNovamente()">
-            JOGAR NOVAMENTE
-        </button>
-
-        <div id="controles">
-            <button id="esquerda">⬅️</button>
-            <button id="pulo">⬆️</button>
-            <button id="direita">➡️</button>
-        </div>
+        <div id="chao"></div>
     </div>
 
-    <script>
-        let posicao = 30;
-        let altura = 55;
-        let velocidadePulo = 0;
-        let noChao = true;
-        let jogoAtivo = false;
+    <p id="mensagem"></p>
 
-        let indoEsquerda = false;
-        let indoDireita = false;
+    <button id="reiniciar" onclick="jogarNovamente()">
+        JOGAR NOVAMENTE
+    </button>
 
-        let pontos = 0;
-        let velocidadePedra = 3;
+    <div id="controles">
+        <button id="esquerda">⬅️</button>
+        <button id="pulo">⬆️</button>
+        <button id="direita">➡️</button>
+    </div>
 
-        let recorde = Number(localStorage.getItem("recordeCabrinha")) || 0;
+</div>
 
-        let pedras = [];
-        let ultimoTempo = 0;
+<script>
+let posicao = 30;
+let altura = 55;
+let velocidadePulo = 0;
+let noChao = true;
+let jogoAtivo = false;
 
-        const cabrinha = document.getElementById("cabrinha");
-        const cenario = document.getElementById("cenario");
-        const obstaculos = document.querySelectorAll(".obstaculo");
+let indoEsquerda = false;
+let indoDireita = false;
 
-        document.getElementById("recorde").textContent =
-            "Recorde: " + recorde;
+let pontos = 0;
+let velocidadePedra = 3;
 
-        function comecarJogo() {
-            document.getElementById("inicio").style.display = "none";
-            document.getElementById("jogo").style.display = "block";
+let recorde = Number(localStorage.getItem("recordeCabrinha")) || 0;
 
-            jogarNovamente();
-        }
+let pedras = [];
+let ultimoTempo = 0;
 
-        function jogarNovamente() {
-            posicao = 30;
-            altura = 55;
-            velocidadePulo = 0;
-            noChao = true;
+const cabrinha = document.getElementById("cabrinha");
+const cenario = document.getElementById("cenario");
+const obstaculos = document.querySelectorAll(".obstaculo");
 
-            pontos = 0;
-            velocidadePedra = 3;
+atualizarRecordes();
 
-            indoEsquerda = false;
-            indoDireita = false;
-            jogoAtivo = true;
+function atualizarRecordes() {
+    document.getElementById("recordeInicio").textContent =
+        "🏆 Recorde: " + recorde;
 
-            document.getElementById("mensagem").textContent = "";
-            document.getElementById("reiniciar").style.display = "none";
+    document.getElementById("recordeJogo").textContent =
+        "🏆 Recorde: " + recorde;
+}
 
-            atualizarPontuacao();
+function comecarJogo() {
+    document.getElementById("inicio").style.display = "none";
+    document.getElementById("jogo").style.display = "block";
 
+    jogarNovamente();
+}
+
+function jogarNovamente() {
+    posicao = 30;
+    altura = 55;
+    velocidadePulo = 0;
+    noChao = true;
+
+    pontos = 0;
+    velocidadePedra = 3;
+
+    indoEsquerda = false;
+    indoDireita = false;
+    jogoAtivo = true;
+
+    document.getElementById("mensagem").textContent = "";
+    document.getElementById("reiniciar").style.display = "none";
+
+    atualizarPontuacao();
+
+    cabrinha.style.transform = "scaleX(-1)";
+
+    pedras = [];
+
+    obstaculos.forEach((pedra, indice) => {
+        let posicaoInicial = cenario.clientWidth + 100 + indice * 400;
+
+        pedras.push({
+            elemento: pedra,
+            x: posicaoInicial
+        });
+
+        pedra.style.left = posicaoInicial + "px";
+    });
+
+    atualizarCabrinha();
+}
+
+function atualizarPontuacao() {
+    document.getElementById("pontuacao").textContent =
+        "Pontos: " + pontos;
+
+    if (pontos > recorde) {
+        recorde = pontos;
+
+        localStorage.setItem("recordeCabrinha", recorde);
+
+        atualizarRecordes();
+    }
+}
+
+function atualizarCabrinha() {
+    cabrinha.style.left = posicao + "px";
+    cabrinha.style.bottom = altura + "px";
+}
+
+function pular() {
+    if (noChao && jogoAtivo) {
+        velocidadePulo = 15;
+        noChao = false;
+    }
+}
+
+function verificarColisao(pedra) {
+    let cabra = cabrinha.getBoundingClientRect();
+    let rocha = pedra.getBoundingClientRect();
+
+    if (
+        cabra.right > rocha.left &&
+        cabra.left < rocha.right &&
+        cabra.bottom > rocha.top &&
+        cabra.top < rocha.bottom
+    ) {
+        jogoAtivo = false;
+
+        indoDireita = false;
+        indoEsquerda = false;
+
+        document.getElementById("mensagem").textContent =
+            "FIM DE JOGO! Pontuação: " + pontos;
+
+        document.getElementById("reiniciar").style.display = "block";
+    }
+}
+
+function atualizar(tempo) {
+    let delta = ultimoTempo === 0
+        ? 1
+        : Math.min((tempo - ultimoTempo) / 16.67, 2);
+
+    ultimoTempo = tempo;
+
+    if (jogoAtivo) {
+
+        if (indoDireita) {
+            posicao += 4 * delta;
             cabrinha.style.transform = "scaleX(-1)";
-
-            pedras = [];
-
-            obstaculos.forEach((pedra, indice) => {
-                let posicaoInicial = cenario.clientWidth + 100 + indice * 400;
-
-                pedras.push({
-                    elemento: pedra,
-                    x: posicaoInicial
-                });
-
-                pedra.style.left = posicaoInicial + "px";
-            });
-
-            atualizarCabrinha();
         }
 
-        function atualizarPontuacao() {
-            document.getElementById("pontuacao").textContent =
-                "Pontos: " + pontos;
+        if (indoEsquerda) {
+            posicao -= 4 * delta;
+            cabrinha.style.transform = "scaleX(1)";
+        }
 
-            if (pontos > recorde) {
-                recorde = pontos;
+        let limite = cenario.clientWidth - 55;
 
-                localStorage.setItem("recordeCabrinha", recorde);
+        if (posicao < 0) posicao = 0;
+        if (posicao > limite) posicao = limite;
 
-                document.getElementById("recorde").textContent =
-                    "Recorde: " + recorde;
+        if (!noChao) {
+            altura += velocidadePulo * delta;
+            velocidadePulo -= 0.8 * delta;
+
+            if (altura <= 55) {
+                altura = 55;
+                velocidadePulo = 0;
+                noChao = true;
             }
         }
 
-        function atualizarCabrinha() {
-            cabrinha.style.left = posicao + "px";
-            cabrinha.style.bottom = altura + "px";
-        }
+        atualizarCabrinha();
 
-        function pular() {
-            if (noChao && jogoAtivo) {
-                velocidadePulo = 15;
-                noChao = false;
-            }
-        }
+        pedras.forEach((pedra) => {
+            pedra.x -= velocidadePedra * delta;
 
-        function verificarColisao(pedra) {
-            let cabra = cabrinha.getBoundingClientRect();
-            let rocha = pedra.getBoundingClientRect();
+            if (pedra.x < -45) {
+                let maiorPosicao = Math.max(
+                    ...pedras.map(p => p.x)
+                );
 
-            if (
-                cabra.right > rocha.left &&
-                cabra.left < rocha.right &&
-                cabra.bottom > rocha.top &&
-                cabra.top < rocha.bottom
-            ) {
-                jogoAtivo = false;
+                pedra.x = maiorPosicao + 400;
 
-                indoDireita = false;
-                indoEsquerda = false;
+                pontos++;
+                atualizarPontuacao();
 
-                document.getElementById("mensagem").textContent =
-                    "A cabrinha bateu na pedra! FIM DE JOGO!";
-
-                document.getElementById("reiniciar").style.display = "block";
-            }
-        }
-
-        function atualizar(tempo) {
-            let delta = ultimoTempo === 0
-                ? 1
-                : Math.min((tempo - ultimoTempo) / 16.67, 2);
-
-            ultimoTempo = tempo;
-
-            if (jogoAtivo) {
-
-                // Movimento da cabrinha
-                if (indoDireita) {
-                    posicao += 4 * delta;
-                    cabrinha.style.transform = "scaleX(-1)";
-                }
-
-                if (indoEsquerda) {
-                    posicao -= 4 * delta;
-                    cabrinha.style.transform = "scaleX(1)";
-                }
-
-                let limite = cenario.clientWidth - 55;
-
-                if (posicao < 0) posicao = 0;
-                if (posicao > limite) posicao = limite;
-
-                // Pulo e gravidade
-                if (!noChao) {
-                    altura += velocidadePulo * delta;
-                    velocidadePulo -= 0.8 * delta;
-
-                    if (altura <= 55) {
-                        altura = 55;
-                        velocidadePulo = 0;
-                        noChao = true;
-                    }
-                }
-
-                atualizarCabrinha();
-
-                // Movimento das pedras
-                pedras.forEach((pedra) => {
-
-                    pedra.x -= velocidadePedra * delta;
-
-                    if (pedra.x < -45) {
-                        let maiorPosicao = Math.max(
-                            ...pedras.map(p => p.x)
-                        );
-
-                        pedra.x = maiorPosicao + 400;
-
-                        pontos++;
-                        atualizarPontuacao();
-
-                        velocidadePedra = 3 + Math.floor(pontos / 5);
-                    }
-
-                    pedra.elemento.style.left = pedra.x + "px";
-
-                    verificarColisao(pedra.elemento);
-                });
+                velocidadePedra = 3 + Math.floor(pontos / 5);
             }
 
-            requestAnimationFrame(atualizar);
-        }
+            pedra.elemento.style.left = pedra.x + "px";
 
-        function configurarBotao(id, aoSegurar, aoSoltar) {
-            let botao = document.getElementById(id);
+            verificarColisao(pedra.elemento);
+        });
+    }
 
-            botao.addEventListener("pointerdown", function(event) {
-                event.preventDefault();
+    requestAnimationFrame(atualizar);
+}
 
-                if (!jogoAtivo) return;
+function configurarBotao(id, aoSegurar, aoSoltar) {
+    let botao = document.getElementById(id);
 
-                botao.setPointerCapture(event.pointerId);
-                aoSegurar();
-            });
+    botao.addEventListener("pointerdown", function(event) {
+        event.preventDefault();
 
-            botao.addEventListener("pointerup", aoSoltar);
-            botao.addEventListener("pointercancel", aoSoltar);
-            botao.addEventListener("lostpointercapture", aoSoltar);
-        }
+        if (!jogoAtivo) return;
 
-        configurarBotao("esquerda",
-            () => indoEsquerda = true,
-            () => indoEsquerda = false
-        );
+        botao.setPointerCapture(event.pointerId);
+        aoSegurar();
+    });
 
-        configurarBotao("direita",
-            () => indoDireita = true,
-            () => indoDireita = false
-        );
+    botao.addEventListener("pointerup", aoSoltar);
+    botao.addEventListener("pointercancel", aoSoltar);
+    botao.addEventListener("lostpointercapture", aoSoltar);
+}
 
-        configurarBotao("pulo", pular, () => {});
+configurarBotao("esquerda",
+    () => indoEsquerda = true,
+    () => indoEsquerda = false
+);
 
-        requestAnimationFrame(atualizar);
+configurarBotao("direita",
+    () => indoDireita = true,
+    () => indoDireita = false
+);
 
-    </script>
+configurarBotao("pulo", pular, () => {});
+
+requestAnimationFrame(atualizar);
+
+</script>
 
 </body>
 </html>
